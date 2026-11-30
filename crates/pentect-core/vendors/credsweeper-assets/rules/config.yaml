@@ -77,6 +77,7 @@
     - ValuePatternCheck(4)
     - ValueEntropyBase64Check
     - ValueMorphemesCheck
+    - ValueFilePathCheck
     - ValueSealedSecretCheck
   min_line_len: 16
   required_substrings:
@@ -131,6 +132,7 @@
     - ValueAllowlistCheck
     - ValuePatternCheck(4)
     - ValueDictionaryKeywordCheck
+    - ValueFilePathCheck
   min_line_len: 10
   required_substrings:
     - "."
@@ -148,6 +150,7 @@
   filter_type:
     - ValueAllowlistCheck
     - ValuePatternCheck(4)
+    - ValueFilePathCheck
   min_line_len: 10
   required_substrings:
     - pass
@@ -173,6 +176,7 @@
     - ValueAllowlistCheck
     - ValuePatternCheck(4)
     - ValueDictionaryKeywordCheck
+    - ValueFilePathCheck
   min_line_len: 10
   required_substrings:
     - pw
@@ -2154,6 +2158,35 @@
   required_substrings:
     - PMAK-
     - PMAT-
+  target:
+    - code
+    - doc
+
+- name: Kaggle API Token
+  severity: high
+  confidence: strong
+  type: pattern
+  values:
+    - (?P<value>KGAT_[0-9a-f]{32})
+  filter_type:
+    - ValuePatternCheck
+  min_line_len: 37
+  required_substrings:
+    - KGAT_
+  target:
+    - code
+    - doc
+
+- name: Resend API Key
+  severity: high
+  confidence: strong
+  type: pattern
+  values:
+    - (?:^|/|[^\\0-9A-Za-z+_-]|\\[0abfnrtv]|(?:%|\\x)[0-9A-Fa-f]{2}|\\[0-7]{3}|\\[Uu][0-9A-Fa-f]{4}|\x1B\[[0-9;]{0,80}m)(?P<value>re_[1-9A-HJ-NP-Za-km-z]{8}_[1-9A-HJ-NP-Za-km-z]{24})(?![0-9A-Za-z_-])
+  filter_type: TokenPattern
+  min_line_len: 36
+  required_substrings:
+    - re_
   target:
     - code
     - doc
