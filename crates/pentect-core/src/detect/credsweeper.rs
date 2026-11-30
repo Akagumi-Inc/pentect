@@ -6939,6 +6939,12 @@ fn is_generic_label(label: &str) -> bool {
 }
 
 fn value_file_path_filtered(value: &str, separator: Option<&str>) -> bool {
+    // CredSweeper limits the value length for this filter.
+    const MAX_LINE_LENGTH: usize = 8000;
+    let value = value
+        .char_indices()
+        .nth(MAX_LINE_LENGTH)
+        .map_or(value, |(end, _)| &value[..end]);
     let bit_length = value
         .chars()
         .count()
@@ -6973,16 +6979,41 @@ fn value_file_path_filtered(value: &str, separator: Option<&str>) -> bool {
             false
         };
     }
-    let windows = value.contains(":\\");
+    // CredSweeper counts a Windows separator only after the first character
+    // and treats a drive prefix such as `C:\` as a path without morphemes.
+    let separator_byte = value.find(":\\");
+    let separator_char = separator_byte.map(|byte| value[..byte].chars().count());
+    let windows = separator_char.is_some_and(|position| position > 0);
+    let disk = match (separator_byte, separator_char) {
+        (Some(_), Some(1)) => true,
+        (Some(byte), Some(position)) if position > 1 => {
+            let mut before = value[..byte].chars().rev();
+            before.next().is_some_and(|ch| ch.is_ascii_alphabetic())
+                && before.next().is_some_and(|ch| !ch.is_ascii_alphanumeric())
+        }
+        _ => false,
+    };
     if !(unix || windows) {
         return false;
     }
     const UNIX_UNUSUAL: &str = "\t\n\r!@`&*<>+=;,~^:\\";
     const WINDOWS_UNUSUAL: &str = "\t\n\r!$@`&*(){}<>+=;,~^";
-    let unusual = if unix { UNIX_UNUSUAL } else { WINDOWS_UNUSUAL };
-    !value.chars().any(|ch| unusual.contains(ch))
-        && unix != windows
-        && morphemes_filtered_with_threshold(&value.to_lowercase(), threshold)
+    let unusual = if disk || !unix {
+        WINDOWS_UNUSUAL
+    } else {
+        UNIX_UNUSUAL
+    };
+    let checked = match separator_byte {
+        Some(byte) if disk => &value[byte..],
+        _ => value,
+    };
+    if checked.chars().any(|ch| unusual.contains(ch)) {
+        return false;
+    }
+    if disk {
+        return true;
+    }
+    unix != windows && morphemes_filtered_with_threshold(&value.to_lowercase(), threshold)
 }
 
 fn map_confidence(confidence: Option<&str>) -> Confidence {
@@ -7926,10 +7957,14 @@ mod tests {
             "/u5r/d3v/f1le",
             "5//0KCPafDhZvtCwqrsyiKFeDGT_0ZGHiI-E0ClIWrLC7tZ1WE5vHc4-Y2qi1IhPy3Pz5fmCe9OPIxEZUONUg7SWJF9nwQ_j2lIdXU0",
             "SDF;4s]dDe",
+            "FILE:\\\\Program Files(x86)\\\\Games",
         ] {
             assert!(!value_file_path_filtered(value, None), "{value}");
         }
         for value in [
+            "OTHER_ETC/job/OTHER_CPI6_COVERAGE/376/GCOV_32Coverage_32Report_12",
+            "X:\\234mb6\\324bb-233nb5-v65",
+            "~/.wine/proc/drive/@C:\\\\Program Files(x86)\\\\Games",
             "[DEPOT]/${path}/$(date)/config/credentials",
             "/mnt/x",
             "/srv/x",
