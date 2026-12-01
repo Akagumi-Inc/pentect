@@ -1,6 +1,6 @@
 pkgbase = pentect-bin
 	pkgdesc = Local secret masking boundary for AI agents (prebuilt binary)
-	pkgver = 0.0.101
+	pkgver = 0.0.102
 	pkgrel = 1
 	url = https://github.com/Akagumi-Inc/pentect
 	arch = x86_64
@@ -9,16 +9,16 @@ pkgbase = pentect-bin
 	depends = ca-certificates
 	depends = gcc-libs
 	depends = glibc
-	provides = pentect=0.0.101
+	provides = pentect=0.0.102
 	conflicts = pentect
 	options = !strip
-	source = pentect-LICENSE::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.101/LICENSE
-	source = pentect-THIRD_PARTY_LICENSES.txt::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.101/THIRD_PARTY_LICENSES.txt
+	source = pentect-LICENSE::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.102/LICENSE
+	source = pentect-THIRD_PARTY_LICENSES.txt::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.102/THIRD_PARTY_LICENSES.txt
 	sha256sums = c87936a4168b4cb93850c94a7f98e03e372145df0ecb3c90f7f02cd1a1fed248
-	sha256sums = 30d749bb0fd511d57ec8429420ae4b12980ef48bd15fb952af6c2aa2a32966ad
-	source_x86_64 = pentect-0.0.101-x86_64::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.101/pentect-linux-x86_64
-	sha256sums_x86_64 = 7cea17abd014430d1294e8a6afa9864d6af968bd50d91f19d10ae8f38eaa492a
-	source_aarch64 = pentect-0.0.101-aarch64::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.101/pentect-linux-aarch64
-	sha256sums_aarch64 = c9eda43eb4d907a74b93413104a77bc0aef84f4d6b80f943133646385cdd1e66
+	sha256sums = 1095fcee999cd54451cb80ed1b63a56dc9a68189e248ca442a36aac989ea5920
+	source_x86_64 = pentect-0.0.102-x86_64::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.102/pentect-linux-x86_64
+	sha256sums_x86_64 = d2e7e9f8c987c98eb711a3066f827beca76c4833e31b00c3d3cdcad8226e5654
+	source_aarch64 = pentect-0.0.102-aarch64::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.102/pentect-linux-aarch64
+	sha256sums_aarch64 = 0119e10c6ac2a11197e271ed8145cdebc34caf77b46320a826bd9e80ffa1cf49
 
 pkgname = pentect-bin
