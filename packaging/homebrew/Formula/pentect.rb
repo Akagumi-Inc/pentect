@@ -1,28 +1,28 @@
 class Pentect < Formula
   desc "Local secret masking boundary for AI agents"
   homepage "https://github.com/Akagumi-Inc/pentect"
-  version "0.0.101"
+  version "0.0.102"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.101/pentect-macos-aarch64"
-      sha256 "40f83c0ada81f8fe2fdb697d984f01e95f0bef80bb8c0d70441852d59a5341dc"
+      url "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.102/pentect-macos-aarch64"
+      sha256 "1e71892ffe6f83abd9f8cf9c98001157f44818ab98a9671f1e2eabf4255c56b6"
     end
     on_intel do
-      url "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.101/pentect-macos-x86_64"
-      sha256 "634c50d63ecec89bf37716436f39a7a5c0290a281763953a4a8df80dd6f7dfa6"
+      url "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.102/pentect-macos-x86_64"
+      sha256 "bf39daf392f6993d5e23f7cebec3f4653ee436b438b1915f4750a250354e438a"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.101/pentect-linux-aarch64"
-      sha256 "c9eda43eb4d907a74b93413104a77bc0aef84f4d6b80f943133646385cdd1e66"
+      url "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.102/pentect-linux-aarch64"
+      sha256 "0119e10c6ac2a11197e271ed8145cdebc34caf77b46320a826bd9e80ffa1cf49"
     end
     on_intel do
-      url "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.101/pentect-linux-x86_64"
-      sha256 "7cea17abd014430d1294e8a6afa9864d6af968bd50d91f19d10ae8f38eaa492a"
+      url "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.102/pentect-linux-x86_64"
+      sha256 "d2e7e9f8c987c98eb711a3066f827beca76c4833e31b00c3d3cdcad8226e5654"
     end
   end
 
