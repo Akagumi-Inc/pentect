@@ -2581,6 +2581,35 @@ def client_command(
     ]
 
 
+def print_timeout_diagnostics(
+    root: Path, model_requests: list[str], secrets: tuple[str, ...]
+) -> None:
+    """Print Pentect/client logs and the last model request after a client timeout."""
+
+    def redact(text: str) -> str:
+        for secret in secrets:
+            text = text.replace(secret, "<synthetic-key>")
+        return text
+
+    print("::group::client E2E timeout diagnostics", file=sys.stderr)
+    for path in sorted(root.rglob("*")):
+        if not path.is_file() or path.suffix not in {".log", ".jsonl", ".txt"}:
+            continue
+        if path.name in {"plugin-input.txt"} or "node_modules" in path.parts:
+            continue
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        print(f"--- {path.relative_to(root)} ({len(lines)} lines)", file=sys.stderr)
+        for line in lines[-120:]:
+            print(redact(line)[:600], file=sys.stderr)
+    if model_requests:
+        print(f"--- last model request tail ({len(model_requests[-1])} chars)", file=sys.stderr)
+        print(redact(model_requests[-1][-3000:]), file=sys.stderr)
+    print("::endgroup::", file=sys.stderr)
+
+
 def run_client(
     pentect: str,
     client: str,
@@ -2684,6 +2713,7 @@ else:
                     len(set(HANDLE.findall(request)))
                     for request in state.model_requests
                 ]
+                print_timeout_diagnostics(root, state.model_requests, (valid, invalid))
                 raise RuntimeError(
                     f"{client} E2E timed out; service attempts={len(state.service_attempts)}; "
                     f"model requests={len(state.model_requests)} handles={handle_counts}; "
