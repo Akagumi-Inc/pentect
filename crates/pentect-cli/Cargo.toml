@@ -1,6 +1,6 @@
 [package]
 name = "pentect-cli"
-version = "0.0.103"
+version = "0.0.104"
 description = "Pentect CLI"
 edition.workspace = true
 license.workspace = true
