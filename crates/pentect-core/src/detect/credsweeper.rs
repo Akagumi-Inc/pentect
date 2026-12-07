@@ -913,6 +913,19 @@ impl DeferredRegex {
                 })
                 .filter_map(|candidate| candidate.variable_start.zip(candidate.variable_end))
                 .collect::<BTreeSet<_>>();
+            // Python's template prefers the quoted value inside a wrap, so a regex
+            // match with a fully quoted wrapped value is the only match upstream can
+            // produce for that variable start.
+            let initial_wrapped_quoted_variables = out
+                .iter()
+                .filter(|candidate| {
+                    !candidate.value.is_empty()
+                        && candidate.wrap.is_some()
+                        && candidate.value_leftquote.is_some()
+                        && candidate.value_rightquote.is_some()
+                })
+                .filter_map(|candidate| candidate.variable_start)
+                .collect::<BTreeSet<_>>();
             let initial_consumed_ranges = out
                 .iter()
                 .filter(|candidate| {
@@ -981,6 +994,9 @@ impl DeferredRegex {
                                 .variable_start
                                 .zip(candidate.variable_end)
                                 .is_some_and(|range| initial_nonempty_variables.contains(&range))
+                            && !candidate.variable_start.is_some_and(|start| {
+                                initial_wrapped_quoted_variables.contains(&start)
+                            })
                             && !candidate.variable_start.is_some_and(|start| {
                                 initial_consumed_ranges.iter().any(
                                     |(initial_start, initial_end)| {
@@ -1562,43 +1578,43 @@ fn keyword_set_directive_candidates<'a>(text: &'a str, keyword: &FancyRegex) -> 
     out
 }
 
+/// Finds an URL-encoded keyword separator the way the upstream keyword template reaches it:
+/// `key_right` (`[^%:=\"'`<>({?!&;\n]{0,80}`) followed only by `%XX` escapes before `=`/`%3D`.
+fn keyword_url_separator_start(text: &str, keyword_end: usize) -> Option<usize> {
+    let mut pos = keyword_end;
+    for _ in 0..80 {
+        match text[pos..].chars().next() {
+            Some(ch) if !"%:=\"'`<>({?!&;\n".contains(ch) => {
+                pos += ch.len_utf8();
+            }
+            _ => break,
+        }
+    }
+    loop {
+        if text.as_bytes().get(pos) == Some(&b'=') {
+            return Some(pos);
+        }
+        let escape = text.get(pos..pos.saturating_add(3))?;
+        if escape.eq_ignore_ascii_case("%3D") {
+            return Some(pos);
+        }
+        let bytes = escape.as_bytes();
+        if bytes[0] != b'%'
+            || !bytes[1..].iter().all(u8::is_ascii_hexdigit)
+            || escape.eq_ignore_ascii_case("%26")
+        {
+            return None;
+        }
+        pos += 3;
+    }
+}
+
 fn keyword_url_candidates<'a>(text: &'a str, keyword: &FancyRegex) -> Vec<Candidate<'a>> {
     let mut out = Vec::new();
     for matched in keyword.find_iter(text).filter_map(Result::ok) {
-        let mut separator_start = matched.end();
-        while separator_start.saturating_sub(matched.end()) <= 80 {
-            if text.as_bytes().get(separator_start) == Some(&b'=')
-                || text
-                    .get(separator_start..separator_start.saturating_add(3))
-                    .is_some_and(|value| value.eq_ignore_ascii_case("%3D"))
-            {
-                break;
-            }
-            if text
-                .get(separator_start..separator_start.saturating_add(3))
-                .is_some_and(|value| value.eq_ignore_ascii_case("%26"))
-            {
-                separator_start = text.len();
-                break;
-            }
-            if text.as_bytes().get(separator_start).is_none_or(|byte| {
-                byte.is_ascii_whitespace()
-                    || matches!(
-                        *byte,
-                        b'&' | b';' | b'?' | b'"' | b'\'' | b'`' | b',' | b'\\'
-                    )
-            }) {
-                separator_start = text.len();
-                break;
-            }
-            separator_start += 1;
-        }
-        if separator_start >= text.len() {
+        let Some(separator_start) = keyword_url_separator_start(text, matched.end()) else {
             continue;
-        }
-        if separator_start.saturating_sub(matched.end()) > 80 {
-            continue;
-        }
+        };
         let separator_end = if text.as_bytes().get(separator_start) == Some(&b'=') {
             separator_start + 1
         } else {
@@ -8769,6 +8785,38 @@ mod tests {
                 "{rule}: {findings:?}"
             );
         }
+    }
+
+    #[test]
+    fn wrapped_quoted_keyword_value_is_the_only_upstream_match() {
+        // CredSweeper's template takes the quoted `name` after `[{` and drops it with the
+        // dictionary filter; it never falls back to the unquoted JSON object value.
+        let raw = r#"		fmt.Fprint(w, `{"total_count":4,"secrets":[{"name":"A","created_at":"2019-01-02T15:04:05Z","updated_at":"2020-01-02T15:04:05Z"},{"name":"B","created_at":"2019-01-02T15:04:05Z","updated_at":"2020-01-02T15:04:05Z"}]}`)"#;
+        let region = region(raw);
+        let view = NormalizedView::build(&region, raw);
+        let findings = CredSweeperNativeDetector::builtin().detect_findings(&view);
+        assert!(
+            !findings
+                .iter()
+                .any(|finding| finding.variable.as_deref() == Some("secrets")),
+            "{findings:?}"
+        );
+    }
+
+    #[test]
+    fn url_encoded_keyword_separator_requires_upstream_key_right() {
+        // `password%3Fnew%3D...`: the upstream key_right excludes `%`, so only `%XX`
+        // escapes may sit between the keyword and the separator.
+        let raw = r#"      browser.get(`${protractor.basePath}/#/search?q=%3Ciframe%20src%3D%22javascript%3Axmlhttp%20%3D%20new%20XMLHttpRequest%28%29%3B%20xmlhttp.open%28%27GET%27%2C%20%27http%3A%2F%2Flocalhost%3A3000%2Frest%2Fuser%2Fchange-password%3Fnew%3DslurmCl4ssic%26amp%3Brepeat%3DslurmCl4ssic%27%29%3B%20xmlhttp.setRequestHeader%28%27Authorization%27%2C%60Bearer%3D%24%7BlocalStorage.getItem%28%27token%27%29%7D%60%29%3B%20xmlhttp.send%28%29%3B%22%3E`)"#;
+        let region = region(raw);
+        let view = NormalizedView::build(&region, raw);
+        let findings = CredSweeperNativeDetector::builtin().detect_findings(&view);
+        assert!(
+            !findings
+                .iter()
+                .any(|finding| finding.rule_name == "Password"),
+            "{findings:?}"
+        );
     }
 
     #[test]
