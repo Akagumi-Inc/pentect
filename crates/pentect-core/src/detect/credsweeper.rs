@@ -256,6 +256,7 @@ enum SpecialMatcher {
     TwilioMulti,
     Jwk,
     PemPrivateKey,
+    PuttyPrivateKey,
     Base64PrivateKey,
     Uuid,
 }
@@ -2850,7 +2851,8 @@ impl SpecialMatcher {
             | Self::AlibabaMulti
             | Self::GoogleMulti
             | Self::TwilioMulti
-            | Self::Jwk => Vec::new(),
+            | Self::Jwk
+            | Self::PuttyPrivateKey => Vec::new(),
             Self::PemPrivateKey => pem_private_key_candidates(line),
             Self::Base64PrivateKey => base64_private_key_candidates(line),
             Self::Uuid => uuid_candidates(line),
@@ -2866,6 +2868,7 @@ impl SpecialMatcher {
                 | Self::TwilioMulti
                 | Self::Jwk
                 | Self::PemPrivateKey
+                | Self::PuttyPrivateKey
         )
     }
 
@@ -2877,6 +2880,7 @@ impl SpecialMatcher {
             Self::TwilioMulti => twilio_multi_candidates(text),
             Self::Jwk => jwk_multi_candidates(text),
             Self::PemPrivateKey => pem_private_key_block_candidates(text),
+            Self::PuttyPrivateKey => putty_private_key_candidates(text),
             _ => Vec::new(),
         }
     }
@@ -2956,7 +2960,11 @@ fn translated_rule(raw: &RawRule) -> Option<SpecialMatcher> {
             "JWK" => Some(SpecialMatcher::Jwk),
             _ => None,
         },
-        "pem_key" => (raw.name == "PEM Private Key").then_some(SpecialMatcher::PemPrivateKey),
+        "pem_key" => match raw.name.as_str() {
+            "PEM Private Key" => Some(SpecialMatcher::PemPrivateKey),
+            "PuTTY Private Key" => Some(SpecialMatcher::PuttyPrivateKey),
+            _ => None,
+        },
         _ => None,
     }
 }
@@ -3458,6 +3466,196 @@ fn pem_private_key_candidates(line: &str) -> Vec<Candidate<'_>> {
     } else {
         Vec::new()
     }
+}
+
+/// Port of CredSweeper `PuttyKeyDetector`: unencrypted PuTTY private keys, either escaped in a
+/// single line or spread over the following lines.
+fn putty_private_key_candidates(text: &str) -> Vec<Candidate<'_>> {
+    const PPK_BEGIN_PATTERN: &str = "PuTTY-User-Key-File-";
+    const PPK_END_PATTERN: &str = "Private-MAC:";
+    const MAX_PEM_LENGTH: usize = 4 * 8000;
+    const MIN_LINE_LEN: usize = 30;
+    const MAX_FOLLOWING_LINES: usize = 200;
+    static BEGIN: OnceLock<RustRegex> = OnceLock::new();
+    static END: OnceLock<RustRegex> = OnceLock::new();
+    let begin_re = BEGIN.get_or_init(|| {
+        RustRegex::new(r"PuTTY-User-Key-File-[23][:]\s(ssh|ecdsa)-[a-z0-9_-]{3,64}")
+            .expect("PuTTY begin regex")
+    });
+    let end_re = END.get_or_init(|| {
+        RustRegex::new(r"Private-MAC:\s[0-9a-f]{32,128}").expect("PuTTY end regex")
+    });
+
+    if !text.contains(PPK_BEGIN_PATTERN) {
+        return Vec::new();
+    }
+    let lines = LineRanges::new(text)
+        .map(|(start, line)| (start, line.trim_end_matches(['\r', '\n'])))
+        .collect::<Vec<_>>();
+    let mut out = Vec::new();
+    for (line_index, &(line_start, line)) in lines.iter().enumerate() {
+        if !line.contains(PPK_BEGIN_PATTERN) || line.trim().chars().count() < MIN_LINE_LEN {
+            continue;
+        }
+        for begin in begin_re.find_iter(line) {
+            // (absolute start, absolute end) of every LineData, as upstream builds them.
+            let mut line_data = vec![(line_start + begin.start(), line_start + begin.end())];
+            let mut ppk_text;
+            let end_limit =
+                clamp_to_char_boundary(line, (begin.start() + MAX_PEM_LENGTH).min(line.len()));
+            if let Some(end) = end_re.find(&line[begin.start()..end_limit]) {
+                let end = begin.start() + end.end();
+                ppk_text = line[begin.start()..end].to_string();
+                line_data[0].1 = line_start + end;
+            } else {
+                ppk_text = begin.as_str().to_string();
+                let mut closed = false;
+                for &(next_start, next_line) in
+                    lines.iter().skip(line_index + 1).take(MAX_FOLLOWING_LINES)
+                {
+                    let limit =
+                        clamp_to_char_boundary(next_line, MAX_PEM_LENGTH.min(next_line.len()));
+                    let ppk_line = match end_re.find(&next_line[..limit]) {
+                        Some(end) => &next_line[..end.end()],
+                        None => &next_line[..limit],
+                    };
+                    line_data.push((next_start, next_start + limit));
+                    ppk_text.push('\n');
+                    ppk_text.push_str(ppk_line);
+                    if ppk_line.contains(PPK_END_PATTERN) {
+                        closed = true;
+                        break;
+                    }
+                    if MAX_PEM_LENGTH < ppk_text.chars().count() {
+                        break;
+                    }
+                }
+                if !closed {
+                    continue;
+                }
+            }
+            let Some(key_data) = putty_key_data(&ppk_text) else {
+                continue;
+            };
+            if !putty_key_is_valid(&key_data.join("\n")) {
+                continue;
+            }
+            if key_data.len() == line_data.len() {
+                for ((start, end), sanitized) in line_data.iter_mut().zip(&key_data) {
+                    let (line_begin, line_text) = lines
+                        .iter()
+                        .rev()
+                        .find(|(line_begin, _)| *line_begin <= *start)
+                        .copied()
+                        .unwrap_or((0, text));
+                    if let Some(found) = line_text.find(sanitized.as_str()) {
+                        *start = line_begin + found;
+                        *end = *start + sanitized.len();
+                    }
+                }
+            }
+            let start = line_data[0].0;
+            let end = line_data.iter().map(|(_, end)| *end).max().unwrap_or(start);
+            out.push(Candidate {
+                start,
+                end,
+                match_end: end,
+                value: &text[start..end],
+                variable_start: None,
+                variable_end: None,
+                variable: None,
+                separator: None,
+                wrap: None,
+                value_leftquote: None,
+                value_rightquote: None,
+                line_data: line_data
+                    .into_iter()
+                    .map(|(start, end)| CandidateLineData {
+                        start,
+                        end,
+                        value: &text[start..end],
+                        variable_start: None,
+                        variable_end: None,
+                        variable: None,
+                    })
+                    .collect(),
+            });
+            // PemKeyPattern returns the first detected key per target line.
+            break;
+        }
+    }
+    out
+}
+
+/// Unescapes the collected PPK text and strips the shared line prefix ("barrier") the way
+/// upstream `set_barrier`/`cut_barrier` do. Returns the sanitized lines up to the MAC line.
+fn putty_key_data(ppk_text: &str) -> Option<Vec<String>> {
+    const PPK_END_PATTERN: &str = "Private-MAC:";
+    let mut text = ppk_text.to_string();
+    while text.contains("\\\\") {
+        text = text.replace("\\\\", "\\");
+    }
+    text = text
+        .replace("\\r\\n", "\n")
+        .replace("\\r", "\n")
+        .replace("\\n", "\n")
+        .replace("\\t", "\t");
+    let lines = text
+        .split("\r\n")
+        .flat_map(|part| part.split(['\n', '\r']))
+        .map(|line| line.chars().collect::<Vec<_>>())
+        .collect::<Vec<_>>();
+    let last = lines.last()?;
+    let cut = last
+        .iter()
+        .take(8000)
+        .collect::<String>()
+        .find(PPK_END_PATTERN)
+        .map(|byte| last.iter().collect::<String>()[..byte].chars().count());
+    let mut barrier = match cut {
+        Some(cut) if cut >= 1 && cut < last.len() => {
+            let ch = last[cut - 1];
+            (!(ch.is_ascii_alphanumeric() || matches!(ch, '+' | '/' | '='))).then_some((cut, ch))
+        }
+        _ => None,
+    };
+    let mut key_data = Vec::new();
+    for (n, line) in lines.iter().enumerate() {
+        let mut chars = line.as_slice();
+        if n > 0 {
+            if let Some((cut, ch)) = barrier {
+                if cut < chars.len() {
+                    if chars[cut - 1] == ch {
+                        chars = &chars[cut..];
+                    } else {
+                        barrier = None;
+                    }
+                }
+            }
+        }
+        let sanitized = chars.iter().collect::<String>().trim().to_string();
+        let done = sanitized.contains(PPK_END_PATTERN);
+        key_data.push(sanitized);
+        if done {
+            return Some(key_data);
+        }
+    }
+    None
+}
+
+fn putty_key_is_valid(key: &str) -> bool {
+    static FULL: OnceLock<RustRegex> = OnceLock::new();
+    let full = FULL.get_or_init(|| {
+        RustRegex::new(concat!(
+            r"\APuTTY-User-Key-File-[23]:\s(ssh|ecdsa)-[a-z0-9_-]{3,64}\nEncryption: none\n",
+            r"Comment:[^\n]*\n",
+            r"Public-Lines:\s[0-9]{1,2}(\n[0-9A-Za-z+/=]{4,64}){1,99}\n",
+            r"Private-Lines:\s[0-9]{1,2}(\n[0-9A-Za-z+/=]{4,64}){1,99}\n",
+            r"Private-MAC:\s[0-9a-f]{32,128}\z",
+        ))
+        .expect("PuTTY full regex")
+    });
+    full.is_match(key) && shannon_entropy(key) >= 4.5
 }
 
 fn is_private_key_armor_header(header: &str) -> bool {
@@ -7537,6 +7735,85 @@ mod tests {
         assert_eq!(lines[0].value, &text[begin..end]);
     }
 
+    fn putty_fixture(encryption: &str) -> String {
+        let mut state = 0x2545_f491_u32;
+        let mut next = || {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            state as u8
+        };
+        let public = BASE64.encode(&(0..150).map(|_| next()).collect::<Vec<_>>());
+        let private = BASE64.encode(&(0..60).map(|_| next()).collect::<Vec<_>>());
+        let chunks = |text: &str| {
+            text.as_bytes()
+                .chunks(64)
+                .map(|chunk| {
+                    std::str::from_utf8(chunk)
+                        .expect("base64 is ASCII")
+                        .to_string()
+                })
+                .collect::<Vec<_>>()
+        };
+        let public = chunks(&public);
+        let private = chunks(&private);
+        format!(
+            "PuTTY-User-Key-File-3: ssh-ed25519\nEncryption: {encryption}\nComment: fixture\nPublic-Lines: {}\n{}\nPrivate-Lines: {}\n{}\nPrivate-MAC: 0123456789abcdef0123456789abcdef01234567",
+            public.len(),
+            public.join("\n"),
+            private.len(),
+            private.join("\n"),
+        )
+    }
+
+    #[test]
+    fn putty_private_key_matches_upstream_detector() {
+        let detector = CredSweeperNativeDetector::builtin();
+        let detect = |raw: &str| {
+            let input_region = region(raw);
+            let view = NormalizedView::build(&input_region, raw);
+            detector
+                .detect_findings(&view)
+                .into_iter()
+                .filter(|finding| finding.rule_name == "PuTTY Private Key")
+                .collect::<Vec<_>>()
+        };
+
+        let key = putty_fixture("none");
+        let line_count = key.lines().count();
+        let findings = detect(&key);
+        assert_eq!(findings.len(), 1, "{findings:?}");
+        assert_eq!(findings[0].value, key);
+        assert_eq!(findings[0].line_data.len(), line_count);
+
+        let commented = key
+            .lines()
+            .map(|line| format!("# {line}\n"))
+            .collect::<String>();
+        let findings = detect(&commented);
+        assert_eq!(findings.len(), 1, "{findings:?}");
+        assert!(
+            findings[0]
+                .line_data
+                .iter()
+                .all(|line| commented[..line.value_start].ends_with(
+                    "
+# "
+                ) || line.value_start == 2),
+            "{:?}",
+            findings[0].line_data
+        );
+
+        let escaped = format!("{{\"key\": \"{}\"}}\n", key.replace('\n', r"\n"));
+        let findings = detect(&escaped);
+        assert_eq!(findings.len(), 1, "{findings:?}");
+        assert!(findings[0].value.ends_with("0123456789abcdef01234567"));
+
+        assert!(detect(&putty_fixture("aes256-cbc")).is_empty());
+        let without_mac = key.rsplit_once('\n').expect("mac line").0;
+        assert!(detect(without_mac).is_empty());
+    }
+
     #[test]
     fn pgp_private_key_armor_is_one_private_key_finding() {
         let mut state = 0x9e37_79b9_u32;
@@ -8126,7 +8403,7 @@ mod tests {
         );
         assert_eq!(finding.value_start, 0);
         assert_eq!(finding.value_end, 32);
-        assert_eq!(finding.severity, "critical");
+        assert_eq!(finding.severity, "high");
         assert_eq!(finding.confidence_name, "moderate");
         assert_eq!(finding.line_data.len(), 2);
         assert_eq!(finding.line_data[0].value_start, 0);

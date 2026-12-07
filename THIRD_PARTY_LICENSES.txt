@@ -9,7 +9,7 @@ BUNDLED DATA AND MODELS
 
 CredSweeper detection assets
 Source: https://github.com/Samsung/CredSweeper
-Version: v1.19.7 (commit f5887c0390dcd0b74aae9c7552ac51df3fc7b3fc)
+Version: v1.20.0 (commit d0e8f7861e9f54d777a304099f25cce33efc4545)
 Copyright (c) 2021 SAMSUNG
 License: MIT. The full MIT text appears below in the Cargo license documents.
 
@@ -4024,7 +4024,7 @@ SOFTWARE.
 DOCUMENT 63
 ~~~~~~~~~~~
 Applies to:
-- CredSweeper v1.19.7 detection assets (MIT)
+- CredSweeper v1.20.0 detection assets (MIT)
 
 Copyright (c) 2021 SAMSUNG
 

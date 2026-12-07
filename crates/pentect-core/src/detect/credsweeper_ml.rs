@@ -325,7 +325,7 @@ impl NativeModel {
         let feature_attention = DenseNoBias::new(
             initializer_f32(
                 &graph,
-                "StatefulPartitionedCall/model_1/feature_attention/MatMul/ReadVariableOp:0",
+                &format!("{MODEL_PREFIX}/feature_attention_1/Cast/ReadVariableOp:0"),
                 &[feature_width, feature_width],
             )?,
             feature_width,
@@ -334,57 +334,40 @@ impl NativeModel {
         let line_units = 128usize;
         let small_units = 64usize;
         let concat_width = 2 * line_units + 4 * small_units + feature_width;
-        let dense_a = Dense::new(
-            initializer_f32(
-                &graph,
-                "StatefulPartitionedCall/model_1/a_dense/MatMul/ReadVariableOp:0",
-                &[concat_width, concat_width],
-            )?,
-            initializer_f32(
-                &graph,
-                "StatefulPartitionedCall/model_1/a_dense/BiasAdd/ReadVariableOp:0",
-                &[concat_width],
-            )?,
-            concat_width,
-            concat_width,
-        );
-        let dense_b = Dense::new(
-            initializer_f32(
-                &graph,
-                "StatefulPartitionedCall/model_1/b_dense/MatMul/ReadVariableOp:0",
-                &[concat_width, concat_width],
-            )?,
-            initializer_f32(
-                &graph,
-                "StatefulPartitionedCall/model_1/b_dense/BiasAdd/ReadVariableOp:0",
-                &[concat_width],
-            )?,
-            concat_width,
-            concat_width,
-        );
-        let prediction = Dense::new(
-            initializer_f32(
-                &graph,
-                "StatefulPartitionedCall/model_1/prediction/MatMul/ReadVariableOp:0",
-                &[concat_width, 1],
-            )?,
-            initializer_f32(
-                &graph,
-                "StatefulPartitionedCall/model_1/prediction/BiasAdd/ReadVariableOp:0",
-                &[1],
-            )?,
-            concat_width,
-            1,
-        );
+        let dense = |name: &str, bias: &str, output_dim: usize| -> Result<Dense, String> {
+            Ok(Dense::new(
+                initializer_f32(
+                    &graph,
+                    &format!("{MODEL_PREFIX}/{name}/Cast/ReadVariableOp:0"),
+                    &[concat_width, output_dim],
+                )?,
+                initializer_f32(
+                    &graph,
+                    &format!("{MODEL_PREFIX}/{name}/{bias}/ReadVariableOp:0"),
+                    &[output_dim],
+                )?,
+                concat_width,
+                output_dim,
+            ))
+        };
+        let dense_a = dense("a_dense_1", "BiasAdd", concat_width)?;
+        let dense_b = dense("b_dense_1", "BiasAdd", concat_width)?;
+        let prediction = dense("prediction_1", "Add", 1)?;
+        let (line_forward, line_backward) =
+            load_bidirectional_lstm(&graph, "line_input", num_classes, line_units)?;
+        let (variable_forward, variable_backward) =
+            load_bidirectional_lstm(&graph, "variable_input", num_classes, small_units)?;
+        let (value_forward, value_backward) =
+            load_bidirectional_lstm(&graph, "value_input", num_classes, small_units)?;
 
         Ok(Self {
             feature_attention,
-            line_forward: load_lstm(&graph, "_5", "_6", "_7", num_classes, line_units)?,
-            line_backward: load_lstm(&graph, "_8", "_9", "_10", num_classes, line_units)?,
-            variable_forward: load_lstm(&graph, "_11", "_12", "_13", num_classes, small_units)?,
-            variable_backward: load_lstm(&graph, "_14", "_15", "_16", num_classes, small_units)?,
-            value_forward: load_lstm(&graph, "_17", "_18", "_19", num_classes, small_units)?,
-            value_backward: load_lstm(&graph, "_20", "_21", "_22", num_classes, small_units)?,
+            line_forward,
+            line_backward,
+            variable_forward,
+            variable_backward,
+            value_forward,
+            value_backward,
             dense_a,
             dense_b,
             prediction,
@@ -514,34 +497,108 @@ impl LstmWeights {
     }
 }
 
-fn load_lstm(
+const MODEL_PREFIX: &str = "StatefulPartitionedCall/functional_1_1";
+
+/// Loads a fused ONNX `LSTM` node fed by `graph_input` and converts its weights from the
+/// ONNX layout (`[direction, 4 * units, input]`, gate order i, o, f, c, separate input and
+/// recurrent biases) to the Keras layout used by [`LstmWeights`] (`[input, 4 * units]`,
+/// gate order i, f, c, o, one combined bias).
+fn load_bidirectional_lstm(
     graph: &pb::GraphProto,
-    input_suffix: &str,
-    bias_suffix: &str,
-    recurrent_suffix: &str,
+    graph_input: &str,
     input_dim: usize,
     units: usize,
-) -> Result<LstmWeights, String> {
+) -> Result<(LstmWeights, LstmWeights), String> {
+    let transposed = graph
+        .node
+        .iter()
+        .find(|node| {
+            node.op_type == "Transpose" && node.input.first().is_some_and(|i| i == graph_input)
+        })
+        .and_then(|node| node.output.first())
+        .ok_or_else(|| format!("onnx transpose for {graph_input} missing"))?;
+    let lstm = graph
+        .node
+        .iter()
+        .find(|node| node.op_type == "LSTM" && node.input.first() == Some(transposed))
+        .ok_or_else(|| format!("onnx LSTM for {graph_input} missing"))?;
+    for attribute in &lstm.attribute {
+        let valid = match attribute.name.as_str() {
+            "direction" => attribute.s == b"bidirectional",
+            "hidden_size" => attribute.i == units as i64,
+            "activations" => attribute.strings.iter().map(Vec::as_slice).eq([
+                b"Sigmoid".as_slice(),
+                b"Tanh",
+                b"Tanh",
+                b"Sigmoid",
+                b"Tanh",
+                b"Tanh",
+            ]),
+            _ => false,
+        };
+        if !valid {
+            return Err(format!(
+                "onnx LSTM for {graph_input} has unsupported attribute {}",
+                attribute.name
+            ));
+        }
+    }
+    let input_name = |index: usize| {
+        lstm.input
+            .get(index)
+            .filter(|name| !name.is_empty())
+            .ok_or_else(|| format!("onnx LSTM for {graph_input} input {index} missing"))
+    };
+    if lstm.input.get(4).is_some_and(|name| !name.is_empty()) {
+        return Err(format!("onnx LSTM for {graph_input} uses sequence_lens"));
+    }
     let gate_width = 4 * units;
-    Ok(LstmWeights {
-        input_kernel: initializer_f32(
-            graph,
-            &format!("Func/StatefulPartitionedCall/input/{input_suffix}:0"),
-            &[input_dim, gate_width],
-        )?,
-        bias: initializer_f32(
-            graph,
-            &format!("Func/StatefulPartitionedCall/input/{bias_suffix}:0"),
-            &[gate_width],
-        )?,
-        recurrent_kernel: initializer_f32(
-            graph,
-            &format!("Func/StatefulPartitionedCall/input/{recurrent_suffix}:0"),
-            &[units, gate_width],
-        )?,
+    let input_kernel = initializer_f32(graph, input_name(1)?, &[2, gate_width, input_dim])?;
+    let recurrent_kernel = initializer_f32(graph, input_name(2)?, &[2, gate_width, units])?;
+    let bias = initializer_f32(graph, input_name(3)?, &[2, 2 * gate_width])?;
+    let direction = |dir: usize| LstmWeights {
+        input_kernel: onnx_to_keras_kernel(
+            &input_kernel[dir * gate_width * input_dim..(dir + 1) * gate_width * input_dim],
+            input_dim,
+            units,
+        ),
+        recurrent_kernel: onnx_to_keras_kernel(
+            &recurrent_kernel[dir * gate_width * units..(dir + 1) * gate_width * units],
+            units,
+            units,
+        ),
+        bias: {
+            let bias = &bias[dir * 2 * gate_width..(dir + 1) * 2 * gate_width];
+            let mut out = vec![0.0; gate_width];
+            for (keras_gate, onnx_gate) in ONNX_GATE_FOR_KERAS_GATE.into_iter().enumerate() {
+                for unit in 0..units {
+                    let onnx = onnx_gate * units + unit;
+                    out[keras_gate * units + unit] = bias[onnx] + bias[gate_width + onnx];
+                }
+            }
+            out
+        },
         input_dim,
         units,
-    })
+    };
+    Ok((direction(0), direction(1)))
+}
+
+/// Keras gates are ordered i, f, c, o; ONNX gates are ordered i, o, f, c.
+const ONNX_GATE_FOR_KERAS_GATE: [usize; 4] = [0, 2, 3, 1];
+
+fn onnx_to_keras_kernel(onnx: &[f32], input_dim: usize, units: usize) -> Vec<f32> {
+    let gate_width = 4 * units;
+    let mut out = vec![0.0; input_dim * gate_width];
+    for (keras_gate, onnx_gate) in ONNX_GATE_FOR_KERAS_GATE.into_iter().enumerate() {
+        for unit in 0..units {
+            let onnx_row = (onnx_gate * units + unit) * input_dim;
+            for input in 0..input_dim {
+                out[input * gate_width + keras_gate * units + unit] = onnx[onnx_row + input];
+            }
+        }
+    }
+    out
 }
 
 fn initializer_f32(

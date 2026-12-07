@@ -1,14 +1,14 @@
 {
   "upstream": "https://github.com/Samsung/CredSweeper.git",
-  "version": "v1.19.7",
-  "commit": "f5887c0390dcd0b74aae9c7552ac51df3fc7b3fc",
+  "version": "v1.20.0",
+  "commit": "d0e8f7861e9f54d777a304099f25cce33efc4545",
   "assets": {
     "LICENSE": "6b646e5e24b11c36b7006b2c8f6629e45a524e8b9e497100de044f59a89f5339",
     "common/keyword_checklist.txt": "5c14696fe74557af0648e6d33e82ec2a043d53cee9b5f7c31ee777faf9ecc10a",
     "common/morpheme_checklist.txt": "26b6f4ba9ff2ae75576c073c286e59b1849c4fc7b1e8e34f7a585c179e466954",
-    "ml_model/ml_config.json": "86dc232aa0d18c1027b93e5afacee3e1e2fb58afd8de303e9b7e60a9b3335f82",
-    "ml_model/ml_model.onnx": "ae6155800a46c24c86b5d147c1214f775d047bc2f5c2f97b4640b8ee022fec28",
-    "rules/config.yaml": "50a3dccd7f40fa570151b2e94247ee45541f5208c328ab8e81a061b311f3cdd4",
-    "secret/config.json": "28d0265b1163174e1ef073e3fac5c3c6bf2cc0c7a30ae1d4e339cfe162271337"
+    "ml_model/ml_config.json": "5b7eb52db5196935acc62f555f00f6336a542d9dcfe0921450242c3c13119afa",
+    "ml_model/ml_model.onnx": "0e7a69cf1fb406c094fcdd260bf641d957ce0f325d9379e616df306c6ccb7f89",
+    "rules/config.yaml": "0b6568ba144fa6d071074601d7c9d4be169c385783a000e91f003b45192a984b",
+    "secret/config.json": "32a23e2f5fb4959bc7b0aea5197f58f6b65bad6cdf539f9c3276b8afe330ec15"
   }
 }

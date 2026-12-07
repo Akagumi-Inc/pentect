@@ -1,5 +1,5 @@
 {
-  "credsweeper_version": "1.19.7",
+  "credsweeper_version": "1.20.0",
   "filter_classes": [
     "LineGitBinaryCheck",
     "LineSpecificKeyCheck",
@@ -49,6 +49,269 @@
     "ValueTokenCheck"
   ],
   "filter_definitions": {
+    "0173e45ce34226a339d682ec946d8bc8b160ad8f5c25669616008715955e98a2": {
+      "class": "ValueBase64KeyCheck",
+      "state": {
+        "config": {
+          "class": "Config",
+          "state": {
+            "bruteforce_list": [
+              "",
+              "changeit",
+              "changeme",
+              "tizen"
+            ],
+            "candidate_output": [
+              "rule",
+              "severity",
+              "confidence",
+              "ml_probability",
+              "line_data_list"
+            ],
+            "check_for_literals": true,
+            "confidence": null,
+            "depth": 0,
+            "doc": false,
+            "exclude_containers": [
+              ".pak",
+              ".aar",
+              ".apk",
+              ".arsc",
+              ".bz2",
+              ".class",
+              ".cer",
+              ".csr",
+              ".der",
+              ".dex",
+              ".gz",
+              ".jar",
+              ".jks",
+              ".jmod",
+              ".img",
+              ".lzma",
+              ".nupkg",
+              ".p12",
+              ".pfx",
+              ".pickle",
+              ".pkl",
+              ".rpm",
+              ".snk",
+              ".tar",
+              ".tbz2",
+              ".tgz",
+              ".txz",
+              ".tzst",
+              ".vsdx",
+              ".war",
+              ".whl",
+              ".xz",
+              ".zip"
+            ],
+            "exclude_documents": [
+              ".doc",
+              ".docx",
+              ".odp",
+              ".ods",
+              ".odt",
+              ".pdf",
+              ".ppt",
+              ".pptx",
+              ".xls",
+              ".xlsx"
+            ],
+            "exclude_extensions": [
+              ".3gp",
+              ".7z",
+              ".a",
+              ".aac",
+              ".avi",
+              ".bin",
+              ".bmp",
+              ".css",
+              ".dll",
+              ".dmg",
+              ".ear",
+              ".edj",
+              ".eot",
+              ".elf",
+              ".exe",
+              ".gif",
+              ".gmo",
+              ".h5",
+              ".hdf",
+              ".hdf4",
+              ".hdf5",
+              ".icc",
+              ".ico",
+              ".info",
+              ".j2k",
+              ".jp2",
+              ".jpc",
+              ".jpeg",
+              ".jpg",
+              ".keras",
+              ".lib",
+              ".m2v",
+              ".m4a",
+              ".m4b",
+              ".m4p",
+              ".m4r",
+              ".map",
+              ".mat",
+              ".mo",
+              ".mov",
+              ".mp3",
+              ".mp4",
+              ".mpg",
+              ".mkv",
+              ".mlmodel",
+              ".npy",
+              ".npz",
+              ".obj",
+              ".oga",
+              ".ogg",
+              ".ogv",
+              ".onnx",
+              ".ops",
+              ".opus",
+              ".png",
+              ".psd",
+              ".pyc",
+              ".pyd",
+              ".pyo",
+              ".rar",
+              ".rc",
+              ".rc2",
+              ".realm",
+              ".res",
+              ".s7z",
+              ".scss",
+              ".so",
+              ".sum",
+              ".svg",
+              ".swf",
+              ".tflite",
+              ".tif",
+              ".tiff",
+              ".tlb",
+              ".ttf",
+              ".typelib",
+              ".vcxproj",
+              ".vdproj",
+              ".wav",
+              ".webm",
+              ".webp",
+              ".wma",
+              ".wmf",
+              ".woff",
+              ".woff2",
+              ".yuv"
+            ],
+            "exclude_lines": [],
+            "exclude_path_pattern": {
+              "flags": 34,
+              "regex": "(?:.*\\.min\\.js|.*message.*\\.properties|.*locale.*\\.properties|.*makefile.*|.*package-lock\\.json|.*package\\.json|.*\\.css|.*\\.scss)"
+            },
+            "exclude_paths": [
+              "/.git/",
+              "/.idea/",
+              "/.svn/",
+              "/__pycache__/",
+              "/node_modules/",
+              "/target/",
+              "/.venv/",
+              "/venv/"
+            ],
+            "exclude_patterns": [],
+            "exclude_values": [],
+            "find_by_ext": false,
+            "find_by_ext_list": [
+              ".cer",
+              ".csr",
+              ".der",
+              ".jks",
+              ".key",
+              ".p12",
+              ".pem",
+              ".pfx",
+              ".ppk",
+              ".snk"
+            ],
+            "line_data_output": [
+              "line",
+              "line_num",
+              "path",
+              "info",
+              "variable",
+              "variable_start",
+              "variable_end",
+              "value",
+              "value_start",
+              "value_end",
+              "entropy"
+            ],
+            "max_password_value_length": 64,
+            "max_url_cred_value_length": 80,
+            "pattern_len": 4,
+            "pedantic": false,
+            "severity": "info",
+            "size_limit": null,
+            "source_extensions": [
+              ".aspx",
+              ".cs",
+              ".cshtml",
+              ".ejs",
+              ".erb",
+              ".go",
+              ".html",
+              ".ipynb",
+              ".jsp",
+              ".jsx",
+              ".php",
+              ".phtml",
+              ".rb",
+              ".sh",
+              ".swift",
+              ".ts",
+              ".twig",
+              ".vue",
+              ".xhtml",
+              ".java",
+              ".js",
+              ".py",
+              ".cpp",
+              ".c",
+              ".h",
+              ".hpp",
+              ".mm",
+              ".cu",
+              ".y",
+              ".vb",
+              ".m",
+              ".cu"
+            ],
+            "source_quote_ext": [
+              ".cs",
+              ".cc",
+              ".php",
+              ".tf",
+              ".kt",
+              ".go",
+              ".ipynb",
+              ".ts",
+              ".java",
+              ".js",
+              ".py",
+              ".cpp",
+              ".c",
+              ".h",
+              ".hpp"
+            ],
+            "use_filters": true
+          }
+        }
+      }
+    },
     "0301e5c43eac4b8f1e17aefec9d959bddddf688911be5b1007e0a0d24aeaabfb": {
       "class": "ValueArrayDictionaryCheck",
       "state": {}
@@ -2482,152 +2745,7 @@
       "class": "LineGitBinaryCheck",
       "state": {}
     },
-    "69791f69abce4601448b2ddb4635de48cecee9740616ec035049a0e6dfc73829": {
-      "class": "ValuePatternCheck",
-      "state": {
-        "pattern_len": 9,
-        "pattern_lengths": [
-          9,
-          9,
-          9,
-          9,
-          9,
-          9,
-          9,
-          9,
-          9,
-          9,
-          9,
-          9,
-          9,
-          9
-        ],
-        "patterns": [
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          },
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          },
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          },
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          },
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          },
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          },
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          },
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          },
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          },
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          },
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          },
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          },
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          },
-          {
-            "flags": 32,
-            "regex": "([^\\sA/_])\\1{8,}"
-          }
-        ]
-      }
-    },
-    "69bf6c78773debc5248d7d6d0716fcb8f7b0e53888a3cf2052a586c53019b54b": {
-      "class": "ValueLastWordCheck",
-      "state": {}
-    },
-    "6c7fc4dfbca6dd41e2d7ce1b65b708a33df5d2e32e7d23912878e69c2ea03378": {
-      "class": "ValueMorphemesCheck",
-      "state": {
-        "thresholds": [
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2,
-          2
-        ]
-      }
-    },
-    "6efa5879216495785e5f6f1a138248eccabb8d885ba25c3a0c32ec967e73d886": {
-      "class": "ValueJfrogTokenCheck",
-      "state": {
-        "_pattern": {
-          "flags": 32,
-          "regex": "reftkn:\\d+:\\d+:[\\w_/+-]+"
-        }
-      }
-    },
-    "735fcc960dbeaf3afc33b941c14a8a886ece4671a5b370671fc0776686598d47": {
-      "class": "ValueSplitKeywordCheck",
-      "state": {}
-    },
-    "761dfe887bca32847e5729fc7b5e0b6ae322f03721308153beaaed808490414c": {
-      "class": "ValueAtlassianTokenCheck",
-      "state": {}
-    },
-    "7b5cee4822fd6022f0e4280aff80765498b879279828c6c93e078c94a31f421b": {
-      "class": "ValueMethodCheck",
-      "state": {}
-    },
-    "834aa4212c1b2163f49e64e670b37d709621878e144e19b65b02f39de2ae7863": {
-      "class": "ValueSimilarityCheck",
-      "state": {}
-    },
-    "8aaaa3f33bb9a51a95ba1b0155e66fd86a2956a7ec15b01118606b5939cd86f3": {
-      "class": "ValueNotPartEncodedCheck",
-      "state": {}
-    },
-    "9e970b04af1557a2427e4513955ff08e5c43df881b725efee74a745950f9c1e9": {
-      "class": "ValueEntropyBase32Check",
-      "state": {}
-    },
-    "9fa3da562941b237ed4d8285f6052568f97eae560f670f7c230b18a5f6d9fd69": {
-      "class": "ValueBasicAuthCheck",
-      "state": {}
-    },
-    "a208bfe5e76775675c9219eedf06175745c49be6b9705aa12d71c693430a0fda": {
-      "class": "ValueJsonWebTokenCheck",
-      "state": {}
-    },
-    "a3b3b70516dcd9969bb4a2b720d67e8afea2e22fbf64fb4ad49bacdc3b7dea72": {
+    "61ea348864a114a2ed2ba63d83f62383f6d92c18a74228bc67c30adfd74e5a6b": {
       "class": "ValueBase64EncodedPem",
       "state": {
         "config": {
@@ -2812,6 +2930,7 @@
               ".p12",
               ".pem",
               ".pfx",
+              ".ppk",
               ".snk"
             ],
             "line_data_output": [
@@ -2888,6 +3007,151 @@
           }
         }
       }
+    },
+    "69791f69abce4601448b2ddb4635de48cecee9740616ec035049a0e6dfc73829": {
+      "class": "ValuePatternCheck",
+      "state": {
+        "pattern_len": 9,
+        "pattern_lengths": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "patterns": [
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          },
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          },
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          },
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          },
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          },
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          },
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          },
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          },
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          },
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          },
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          },
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          },
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          },
+          {
+            "flags": 32,
+            "regex": "([^\\sA/_])\\1{8,}"
+          }
+        ]
+      }
+    },
+    "69bf6c78773debc5248d7d6d0716fcb8f7b0e53888a3cf2052a586c53019b54b": {
+      "class": "ValueLastWordCheck",
+      "state": {}
+    },
+    "6c7fc4dfbca6dd41e2d7ce1b65b708a33df5d2e32e7d23912878e69c2ea03378": {
+      "class": "ValueMorphemesCheck",
+      "state": {
+        "thresholds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    "6efa5879216495785e5f6f1a138248eccabb8d885ba25c3a0c32ec967e73d886": {
+      "class": "ValueJfrogTokenCheck",
+      "state": {
+        "_pattern": {
+          "flags": 32,
+          "regex": "reftkn:\\d+:\\d+:[\\w_/+-]+"
+        }
+      }
+    },
+    "735fcc960dbeaf3afc33b941c14a8a886ece4671a5b370671fc0776686598d47": {
+      "class": "ValueSplitKeywordCheck",
+      "state": {}
+    },
+    "761dfe887bca32847e5729fc7b5e0b6ae322f03721308153beaaed808490414c": {
+      "class": "ValueAtlassianTokenCheck",
+      "state": {}
+    },
+    "7b5cee4822fd6022f0e4280aff80765498b879279828c6c93e078c94a31f421b": {
+      "class": "ValueMethodCheck",
+      "state": {}
+    },
+    "834aa4212c1b2163f49e64e670b37d709621878e144e19b65b02f39de2ae7863": {
+      "class": "ValueSimilarityCheck",
+      "state": {}
+    },
+    "8aaaa3f33bb9a51a95ba1b0155e66fd86a2956a7ec15b01118606b5939cd86f3": {
+      "class": "ValueNotPartEncodedCheck",
+      "state": {}
+    },
+    "9e970b04af1557a2427e4513955ff08e5c43df881b725efee74a745950f9c1e9": {
+      "class": "ValueEntropyBase32Check",
+      "state": {}
+    },
+    "9fa3da562941b237ed4d8285f6052568f97eae560f670f7c230b18a5f6d9fd69": {
+      "class": "ValueBasicAuthCheck",
+      "state": {}
+    },
+    "a208bfe5e76775675c9219eedf06175745c49be6b9705aa12d71c693430a0fda": {
+      "class": "ValueJsonWebTokenCheck",
+      "state": {}
     },
     "a5f9c28c844a1943c02e95db28879e7c4e95f7d93ecb5f7bdecebaa77d0d685b": {
       "class": "ValueMorphemesCheck",
@@ -13437,268 +13701,6 @@
       "class": "ValueBase32DataCheck",
       "state": {}
     },
-    "ec01b6f53fc0c49ab1a1631f05da9f355fe7d1a8b373a1dbf22acc58ea6cc946": {
-      "class": "ValueBase64KeyCheck",
-      "state": {
-        "config": {
-          "class": "Config",
-          "state": {
-            "bruteforce_list": [
-              "",
-              "changeit",
-              "changeme",
-              "tizen"
-            ],
-            "candidate_output": [
-              "rule",
-              "severity",
-              "confidence",
-              "ml_probability",
-              "line_data_list"
-            ],
-            "check_for_literals": true,
-            "confidence": null,
-            "depth": 0,
-            "doc": false,
-            "exclude_containers": [
-              ".pak",
-              ".aar",
-              ".apk",
-              ".arsc",
-              ".bz2",
-              ".class",
-              ".cer",
-              ".csr",
-              ".der",
-              ".dex",
-              ".gz",
-              ".jar",
-              ".jks",
-              ".jmod",
-              ".img",
-              ".lzma",
-              ".nupkg",
-              ".p12",
-              ".pfx",
-              ".pickle",
-              ".pkl",
-              ".rpm",
-              ".snk",
-              ".tar",
-              ".tbz2",
-              ".tgz",
-              ".txz",
-              ".tzst",
-              ".vsdx",
-              ".war",
-              ".whl",
-              ".xz",
-              ".zip"
-            ],
-            "exclude_documents": [
-              ".doc",
-              ".docx",
-              ".odp",
-              ".ods",
-              ".odt",
-              ".pdf",
-              ".ppt",
-              ".pptx",
-              ".xls",
-              ".xlsx"
-            ],
-            "exclude_extensions": [
-              ".3gp",
-              ".7z",
-              ".a",
-              ".aac",
-              ".avi",
-              ".bin",
-              ".bmp",
-              ".css",
-              ".dll",
-              ".dmg",
-              ".ear",
-              ".edj",
-              ".eot",
-              ".elf",
-              ".exe",
-              ".gif",
-              ".gmo",
-              ".h5",
-              ".hdf",
-              ".hdf4",
-              ".hdf5",
-              ".icc",
-              ".ico",
-              ".info",
-              ".j2k",
-              ".jp2",
-              ".jpc",
-              ".jpeg",
-              ".jpg",
-              ".keras",
-              ".lib",
-              ".m2v",
-              ".m4a",
-              ".m4b",
-              ".m4p",
-              ".m4r",
-              ".map",
-              ".mat",
-              ".mo",
-              ".mov",
-              ".mp3",
-              ".mp4",
-              ".mpg",
-              ".mkv",
-              ".mlmodel",
-              ".npy",
-              ".npz",
-              ".obj",
-              ".oga",
-              ".ogg",
-              ".ogv",
-              ".onnx",
-              ".ops",
-              ".opus",
-              ".png",
-              ".psd",
-              ".pyc",
-              ".pyd",
-              ".pyo",
-              ".rar",
-              ".rc",
-              ".rc2",
-              ".realm",
-              ".res",
-              ".s7z",
-              ".scss",
-              ".so",
-              ".sum",
-              ".svg",
-              ".swf",
-              ".tflite",
-              ".tif",
-              ".tiff",
-              ".tlb",
-              ".ttf",
-              ".typelib",
-              ".vcxproj",
-              ".vdproj",
-              ".wav",
-              ".webm",
-              ".webp",
-              ".wma",
-              ".wmf",
-              ".woff",
-              ".woff2",
-              ".yuv"
-            ],
-            "exclude_lines": [],
-            "exclude_path_pattern": {
-              "flags": 34,
-              "regex": "(?:.*\\.min\\.js|.*message.*\\.properties|.*locale.*\\.properties|.*makefile.*|.*package-lock\\.json|.*package\\.json|.*\\.css|.*\\.scss)"
-            },
-            "exclude_paths": [
-              "/.git/",
-              "/.idea/",
-              "/.svn/",
-              "/__pycache__/",
-              "/node_modules/",
-              "/target/",
-              "/.venv/",
-              "/venv/"
-            ],
-            "exclude_patterns": [],
-            "exclude_values": [],
-            "find_by_ext": false,
-            "find_by_ext_list": [
-              ".cer",
-              ".csr",
-              ".der",
-              ".jks",
-              ".key",
-              ".p12",
-              ".pem",
-              ".pfx",
-              ".snk"
-            ],
-            "line_data_output": [
-              "line",
-              "line_num",
-              "path",
-              "info",
-              "variable",
-              "variable_start",
-              "variable_end",
-              "value",
-              "value_start",
-              "value_end",
-              "entropy"
-            ],
-            "max_password_value_length": 64,
-            "max_url_cred_value_length": 80,
-            "pattern_len": 4,
-            "pedantic": false,
-            "severity": "info",
-            "size_limit": null,
-            "source_extensions": [
-              ".aspx",
-              ".cs",
-              ".cshtml",
-              ".ejs",
-              ".erb",
-              ".go",
-              ".html",
-              ".ipynb",
-              ".jsp",
-              ".jsx",
-              ".php",
-              ".phtml",
-              ".rb",
-              ".sh",
-              ".swift",
-              ".ts",
-              ".twig",
-              ".vue",
-              ".xhtml",
-              ".java",
-              ".js",
-              ".py",
-              ".cpp",
-              ".c",
-              ".h",
-              ".hpp",
-              ".mm",
-              ".cu",
-              ".y",
-              ".vb",
-              ".m",
-              ".cu"
-            ],
-            "source_quote_ext": [
-              ".cs",
-              ".cc",
-              ".php",
-              ".tf",
-              ".kt",
-              ".go",
-              ".ipynb",
-              ".ts",
-              ".java",
-              ".js",
-              ".py",
-              ".cpp",
-              ".c",
-              ".h",
-              ".hpp"
-            ],
-            "use_filters": true
-          }
-        }
-      }
-    },
     "ec3fcbf9808c16a50b10e3f188b97e914e38daa798ef00a2d198a3f7c60896fc": {
       "class": "ValueCamelCaseCheck",
       "state": {}
@@ -13807,7 +13809,7 @@
   },
   "ml": {
     "config": {
-      "char_set": "\u001b\t\n\r !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~",
+      "char_set": "\t\n\r\u001b !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~",
       "features": [
         {
           "comment": "INFO=0.0, LOW=0.25, MEDIUM=0.5, HIGH=0.75, CRITICAL=1.0",
@@ -13928,7 +13930,7 @@
           "comment": "VariableNotAllowedNameCheck - hash mentioned",
           "kwargs": {
             "attribute": "variable",
-            "pattern": "(?i:( h1$|md5|sha[_-]?(224|256|384|512)))"
+            "pattern": "(?i:(\\bh1$|md5|sha[_-]?(224|256|384|512)))"
           },
           "type": "SearchInAttribute"
         },
@@ -13960,7 +13962,7 @@
           "comment": "VariableNotAllowedNameCheck - key rule",
           "kwargs": {
             "attribute": "variable",
-            "pattern": "(?i:(?:uniq(?:ue)?|escap(?:e|ing)|resources?|projects?|filters?|pub(?:lic)?)_?keys?)"
+            "pattern": "(?i:(?:hot|range|hash|context|files?|filters?|resources?|projects?|uniq(?:ue)?|escap(?:e|ing)|quer(?:y|ies)?|search(ing)?|pub(?:lic)?)[_-]?keys?)"
           },
           "type": "SearchInAttribute"
         },
@@ -13968,7 +13970,7 @@
           "comment": "VariableNotAllowedNameCheck - word at end",
           "kwargs": {
             "attribute": "variable",
-            "pattern": "(?i:(icon|label|mode|field|format|number|sum|size|len(gth)?|name|type|manager|algorithm|pattern|view|error|date(time)?|time(stamp)?|tag|version|hash|rate|code|fingerprint)s?$)"
+            "pattern": "(?i:(icon|label|mode|field|format|number|sum|size|len(gth)?|name|type|manager|algo(rithm)?|charset|method|map|digest|pattern|view|error|date(time)?|time(stamp)?|tag|version|hash|rate|code|fingerprint)s?$)"
           },
           "type": "SearchInAttribute"
         },
@@ -13994,6 +13996,7 @@
               "!!!",
               "_at",
               "_len",
+              "aes",
               "256",
               "512",
               "access",
@@ -14015,6 +14018,7 @@
               "filter",
               "fingerprint",
               "guid",
+              "h1",
               "hash",
               "keyguid",
               "keyid",
@@ -14032,6 +14036,7 @@
               "param",
               "pass",
               "path",
+              "private",
               "project",
               "public",
               "pw",
@@ -14069,6 +14074,7 @@
               "${",
               "{$",
               "(",
+              "-----begin",
               "->",
               ".",
               "...",
@@ -14107,6 +14113,7 @@
               "oprst",
               "other",
               "pass",
+              "private",
               "public",
               "pwd",
               "redacted",
@@ -14450,7 +14457,6 @@
               ".properties",
               ".proto",
               ".ps1",
-              ".purs",
               ".pxd",
               ".py",
               ".pyi",
@@ -14478,6 +14484,7 @@
               ".storyboard",
               ".strings",
               ".sty",
+              ".sum",
               ".swift",
               ".t",
               ".td",
@@ -14518,6 +14525,7 @@
               "CMD Password",
               "CMD Secret",
               "CMD Token",
+              "CURL Options",
               "CURL User Password",
               "Credential",
               "Key",
@@ -14590,7 +14598,7 @@
       "entropy"
     ]
   },
-  "rule_count": 153,
+  "rule_count": 156,
   "rule_types": {
     "keyword": [
       "API",
@@ -14648,6 +14656,7 @@
       "DOC_CREDENTIALS",
       "DOC_GET",
       "Databricks Access Token",
+      "Daytona API Key",
       "DeepSeek API Key",
       "Defined Networking API Key",
       "Digital Ocean Token",
@@ -14717,6 +14726,7 @@
       "Product Activation Key",
       "Pulumi Personal Access Token",
       "PyPi API Token",
+      "Replicate API Token",
       "Resend API Key",
       "Riot Games API Key",
       "RubyGems API Key",
@@ -14751,7 +14761,8 @@
       "X App-Only Authentication Bearer Token"
     ],
     "pem_key": [
-      "PEM Private Key"
+      "PEM Private Key",
+      "PuTTY Private Key"
     ]
   },
   "rules": [
@@ -16778,6 +16789,43 @@
     },
     {
       "filters": [],
+      "name": "PuTTY Private Key",
+      "runtime": {
+        "confidence": "strong",
+        "min_line_len": 30,
+        "patterns": [
+          {
+            "flags": 32,
+            "regex": "(?P<value>PuTTY-User-Key-File-[23][:]\\s(ssh|ecdsa)-[a-z0-9_-]{3,64})"
+          }
+        ],
+        "required_regex": null,
+        "required_substrings": [],
+        "severity": "high",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "use_ml": false
+      },
+      "source": {
+        "confidence": "strong",
+        "min_line_len": 30,
+        "name": "PuTTY Private Key",
+        "severity": "high",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "type": "pem_key",
+        "values": [
+          "(?P<value>PuTTY-User-Key-File-[23][:]\\s(ssh|ecdsa)-[a-z0-9_-]{3,64})"
+        ]
+      },
+      "type": "pem_key"
+    },
+    {
+      "filters": [],
       "name": "PEM Private Key",
       "runtime": {
         "confidence": "strong",
@@ -16815,7 +16863,7 @@
     },
     {
       "filters": [
-        "a3b3b70516dcd9969bb4a2b720d67e8afea2e22fbf64fb4ad49bacdc3b7dea72"
+        "61ea348864a114a2ed2ba63d83f62383f6d92c18a74228bc67c30adfd74e5a6b"
       ],
       "name": "BASE64 encoded PEM Private Key",
       "runtime": {
@@ -16866,7 +16914,7 @@
     },
     {
       "filters": [
-        "ec01b6f53fc0c49ab1a1631f05da9f355fe7d1a8b373a1dbf22acc58ea6cc946"
+        "0173e45ce34226a339d682ec946d8bc8b160ad8f5c25669616008715955e98a2"
       ],
       "name": "BASE64 Private Key",
       "runtime": {
@@ -17001,6 +17049,54 @@
         "type": "pattern",
         "values": [
           "(?:^|/|[^\\\\0-9A-Za-z+_-]|\\\\[0abfnrtv]|(?:%|\\\\x)[0-9A-Fa-f]{2}|\\\\[0-7]{3}|\\\\[Uu][0-9A-Fa-f]{4}|\\x1B\\[[0-9;]{0,80}m)(?P<value>SG\\.[0-9A-Za-z_-]{16,32}\\.[0-9A-Za-z_-]{16,64})"
+        ]
+      },
+      "type": "pattern"
+    },
+    {
+      "filters": [
+        "d1d95e9b2554cfe993d62d95e317f310cedb3b4ce0eaf347273da06572557d4b",
+        "5cabcbb31f39853e721fd8409ef421127a4e733cb9f312e4e831356751d2407f",
+        "ec3fcbf9808c16a50b10e3f188b97e914e38daa798ef00a2d198a3f7c60896fc",
+        "51203034b5ad491182cd3dced2882f9dd35f175add9364dd1709ab786b501462"
+      ],
+      "name": "Daytona API Key",
+      "runtime": {
+        "confidence": "strong",
+        "min_line_len": 68,
+        "patterns": [
+          {
+            "flags": 32,
+            "regex": "(?P<value>dtn_[0-9a-f]{64})(?![0-9A-Za-z_-])"
+          }
+        ],
+        "required_regex": null,
+        "required_substrings": [
+          "dtn_"
+        ],
+        "severity": "high",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "use_ml": false
+      },
+      "source": {
+        "confidence": "strong",
+        "filter_type": "TokenPattern",
+        "min_line_len": 68,
+        "name": "Daytona API Key",
+        "required_substrings": [
+          "dtn_"
+        ],
+        "severity": "high",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "type": "pattern",
+        "values": [
+          "(?P<value>dtn_[0-9a-f]{64})(?![0-9A-Za-z_-])"
         ]
       },
       "type": "pattern"
@@ -17471,7 +17567,7 @@
           "ac",
           "sk"
         ],
-        "severity": "critical",
+        "severity": "high",
         "target": [
           "code",
           "doc"
@@ -17491,7 +17587,7 @@
           "AC",
           "SK"
         ],
-        "severity": "critical",
+        "severity": "high",
         "target": [
           "code",
           "doc"
@@ -21558,6 +21654,54 @@
     },
     {
       "filters": [
+        "d1d95e9b2554cfe993d62d95e317f310cedb3b4ce0eaf347273da06572557d4b",
+        "5cabcbb31f39853e721fd8409ef421127a4e733cb9f312e4e831356751d2407f",
+        "ec3fcbf9808c16a50b10e3f188b97e914e38daa798ef00a2d198a3f7c60896fc",
+        "51203034b5ad491182cd3dced2882f9dd35f175add9364dd1709ab786b501462"
+      ],
+      "name": "Replicate API Token",
+      "runtime": {
+        "confidence": "moderate",
+        "min_line_len": 40,
+        "patterns": [
+          {
+            "flags": 32,
+            "regex": "(?:^|/|[^\\\\0-9A-Za-z+_-]|\\\\[0abfnrtv]|(?:%|\\\\x)[0-9A-Fa-f]{2}|\\\\[0-7]{3}|\\\\[Uu][0-9A-Fa-f]{4}|\\x1B\\[[0-9;]{0,80}m)(?P<value>r8_[0-9A-Za-z]{37})(?![0-9A-Za-z_-])"
+          }
+        ],
+        "required_regex": null,
+        "required_substrings": [
+          "r8_"
+        ],
+        "severity": "high",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "use_ml": false
+      },
+      "source": {
+        "confidence": "moderate",
+        "filter_type": "TokenPattern",
+        "min_line_len": 40,
+        "name": "Replicate API Token",
+        "required_substrings": [
+          "r8_"
+        ],
+        "severity": "high",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "type": "pattern",
+        "values": [
+          "(?:^|/|[^\\\\0-9A-Za-z+_-]|\\\\[0abfnrtv]|(?:%|\\\\x)[0-9A-Fa-f]{2}|\\\\[0-7]{3}|\\\\[Uu][0-9A-Fa-f]{4}|\\x1B\\[[0-9;]{0,80}m)(?P<value>r8_[0-9A-Za-z]{37})(?![0-9A-Za-z_-])"
+        ]
+      },
+      "type": "pattern"
+    },
+    {
+      "filters": [
         "6c7fc4dfbca6dd41e2d7ce1b65b708a33df5d2e32e7d23912878e69c2ea03378",
         "51203034b5ad491182cd3dced2882f9dd35f175add9364dd1709ab786b501462"
       ],
@@ -22393,7 +22537,7 @@
         "patterns": [
           {
             "flags": 50,
-            "regex": "(?P<directive>(?:(?:[#%]define|define(?=(\\s|\\\\{1,8}[tnr])*\\()|%global)(?:\\s?\\(|\\s|\\\\{1,8}[tnr]){1,8}|\\bset(?=\\b|\\w*(\\s|\\\\{1,8}[tnr])*\\()))?(?:\\\\[nrt]|(\\\\\\\\*u00|%)[0-9a-f]{2}|\\s)*(?P<variable>(([\\\"'`]{1,8}[^:=\\\"'`}<>\\\\/&?]*|[^:=\\\"'`}<>\\s()\\\\/&?;,%]*)(?P<keyword>key(?!word|board|pad|name))[^%:=\\\"'`<>({?!&;\\n]{0,80})(&(quot|apos|#3[49]);|(\\\\\\\\*u00|%)[0-9a-f]{2}|[\\\"'`])*)(?(directive)|(\\s|\\\\{1,8}[tnr])*\\]?(\\s|\\\\{1,8}[tnr])*)(?P<separator>:(\\s[a-z]{3,9}[?]?\\s)?=|:(?!:)|=(>|&gt;|(\\\\\\\\*u00|%)26gt;)|!==|!=|===|==|=~|=|<<<|(?(directive)(,|\\\\t|\\s|\\((?!\\))){1,80}|(%|\\\\u00)3d))(\\s|\\\\{1,8}[tnr])*(?P<wrap>(((\\s|\\\\{1,8}[tnr]|new|byte|char|string|\\[\\]){1,8})?(?P<get>([_a-z][0-9a-z_.\\[\\]]*\\.)get|(os\\.)?getenv)?([0-9a-z_.]|::|-(>|&gt;))*\\s*(\\[(?!\\])|\\((?!\\))|\\{(?!\\}))(\\s|\\\\{1,8}[tnr])*(?(get)('[^']{1,31}'|\\\"[^\\\"]{1,31}\\\")\\s*(,|\\)\\s*or)\\s*|)([0-9a-z_]{1,32}\\s*[:=]\\s*)?){1,8})?(((b|r|br|rb|u|t|f|rf|fr|l|@)(?=(\\\\*[\\\"'`])))?(?P<value_leftquote>((?P<esq>\\\\{1,8})?([\\\"'`]|&(quot|apos|#3[49]);)){1,4}))?(\\s?(oauth|bot|basic|bearer|apikey|accesskey|ssws|ntlm|token)\\s)?(?P<value>(?(value_leftquote)((?!(?P=value_leftquote))(?(esq)((?!(?P=esq)([\\\"'`]|&(quot|apos|#3[49]);)).)|((?!(?P=value_leftquote)).)))|(?!&(quot|apos|#3[49]);)(\\\\{1,8}([ tnr]|[^\\s\\\"'`])|[^\\s\\\"'`,;\\\\])){4,8000}|(<[^>]{4,8000}>)|(\\$?\\({1,3}[^)]{4,8000}\\){1,3})|(\\$?\\{{1,3}[^}]{4,8000}\\}{1,3})|(?(wrap)(?(value_leftquote)(?!\\\\(?P=value_leftquote))|[^\\]\\)\\}]){16,8000}))(?(value_leftquote)(?P<value_rightquote>(?<!\\\\)(?P=value_leftquote)|\\\\$|(?<=[0-9a-z+_/-])$)|(?(wrap)(\\]|\\)|\\}|;|\\\\|$)))"
+            "regex": "(?P<directive>(?:(?:[#%]define|define(?=(\\s|\\\\{1,8}[tnr])*\\()|%global)(?:\\s?\\(|\\s|\\\\{1,8}[tnr]){1,8}|\\bset(?=\\b|\\w*(\\s|\\\\{1,8}[tnr])*\\()))?(?:\\\\[nrt]|(\\\\\\\\*u00|%)[0-9a-f]{2}|\\s)*(?P<variable>(([\\\"'`]{1,8}[^:=\\\"'`}<>\\\\/&?]*|[^:=\\\"'`}<>\\s()\\\\/&?;,%]*)(?P<keyword>key(?!word|board|pad|name|frame))[^%:=\\\"'`<>({?!&;\\n]{0,80})(&(quot|apos|#3[49]);|(\\\\\\\\*u00|%)[0-9a-f]{2}|[\\\"'`])*)(?(directive)|(\\s|\\\\{1,8}[tnr])*\\]?(\\s|\\\\{1,8}[tnr])*)(?P<separator>:(\\s[a-z]{3,9}[?]?\\s)?=|:(?!:)|=(>|&gt;|(\\\\\\\\*u00|%)26gt;)|!==|!=|===|==|=~|=|<<<|(?(directive)(,|\\\\t|\\s|\\((?!\\))){1,80}|(%|\\\\u00)3d))(\\s|\\\\{1,8}[tnr])*(?P<wrap>(((\\s|\\\\{1,8}[tnr]|new|byte|char|string|\\[\\]){1,8})?(?P<get>([_a-z][0-9a-z_.\\[\\]]*\\.)get|(os\\.)?getenv)?([0-9a-z_.]|::|-(>|&gt;))*\\s*(\\[(?!\\])|\\((?!\\))|\\{(?!\\}))(\\s|\\\\{1,8}[tnr])*(?(get)('[^']{1,31}'|\\\"[^\\\"]{1,31}\\\")\\s*(,|\\)\\s*or)\\s*|)([0-9a-z_]{1,32}\\s*[:=]\\s*)?){1,8})?(((b|r|br|rb|u|t|f|rf|fr|l|@)(?=(\\\\*[\\\"'`])))?(?P<value_leftquote>((?P<esq>\\\\{1,8})?([\\\"'`]|&(quot|apos|#3[49]);)){1,4}))?(\\s?(oauth|bot|basic|bearer|apikey|accesskey|ssws|ntlm|token)\\s)?(?P<value>(?(value_leftquote)((?!(?P=value_leftquote))(?(esq)((?!(?P=esq)([\\\"'`]|&(quot|apos|#3[49]);)).)|((?!(?P=value_leftquote)).)))|(?!&(quot|apos|#3[49]);)(\\\\{1,8}([ tnr]|[^\\s\\\"'`])|[^\\s\\\"'`,;\\\\])){4,8000}|(<[^>]{4,8000}>)|(\\$?\\({1,3}[^)]{4,8000}\\){1,3})|(\\$?\\{{1,3}[^}]{4,8000}\\}{1,3})|(?(wrap)(?(value_leftquote)(?!\\\\(?P=value_leftquote))|[^\\]\\)\\}]){16,8000}))(?(value_leftquote)(?P<value_rightquote>(?<!\\\\)(?P=value_leftquote)|\\\\$|(?<=[0-9a-z+_/-])$)|(?(wrap)(\\]|\\)|\\}|;|\\\\|$)))"
           }
         ],
         "required_regex": null,
@@ -22421,7 +22565,7 @@
         "type": "keyword",
         "use_ml": true,
         "values": [
-          "key(?!word|board|pad|name)"
+          "key(?!word|board|pad|name|frame)"
         ]
       },
       "type": "keyword"
