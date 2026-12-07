@@ -3,36 +3,36 @@
     "license": {
       "asset": "LICENSE",
       "sha256": "c87936a4168b4cb93850c94a7f98e03e372145df0ecb3c90f7f02cd1a1fed248",
-      "url": "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.103/LICENSE"
+      "url": "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.104/LICENSE"
     },
     "third_party_licenses": {
       "asset": "THIRD_PARTY_LICENSES.txt",
-      "sha256": "0a3ec8c92c96e6e8788bd7b522085a4ebef8c65cb1f6168b72ed4b82a608d908",
-      "url": "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.103/THIRD_PARTY_LICENSES.txt"
+      "sha256": "d175662c88a0146026a5daf667bbb345fc8ec50e82b8f8c4785514f2bef811d6",
+      "url": "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.104/THIRD_PARTY_LICENSES.txt"
     }
   },
   "systems": {
     "aarch64-darwin": {
       "asset": "pentect-macos-aarch64",
-      "sha256": "2f1685fe9f3d9133b03d6951d30371028e5c473dfd2622b2c44ff8efacbf4ee0",
-      "url": "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.103/pentect-macos-aarch64"
+      "sha256": "087472850671f95906f9e50511e40b781df39f224bf46fa099b7bc0029736da8",
+      "url": "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.104/pentect-macos-aarch64"
     },
     "aarch64-linux": {
       "asset": "pentect-linux-aarch64",
-      "sha256": "2f152e37723a34f5d51be9e44e201cc28a0edb380fefb712d0a78d147d8439ac",
-      "url": "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.103/pentect-linux-aarch64"
+      "sha256": "980ab7c9f69494f0f3349c922ca3316da581aca3eb51ce19c9afb9beac1b2ff2",
+      "url": "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.104/pentect-linux-aarch64"
     },
     "x86_64-darwin": {
       "asset": "pentect-macos-x86_64",
-      "sha256": "fb9f41e5921dbaf33b9234a75508c364319a0524e64ceefcc61e590455a8278c",
-      "url": "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.103/pentect-macos-x86_64"
+      "sha256": "10236d007e7ae7eff6204e5908720a141ae54716e69f6a1ae4df25407d99446d",
+      "url": "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.104/pentect-macos-x86_64"
     },
     "x86_64-linux": {
       "asset": "pentect-linux-x86_64",
-      "sha256": "8ccac3e5d8776c89c8d5d3076f70036800e08f61159ac7ceff25bf1f3429b84a",
-      "url": "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.103/pentect-linux-x86_64"
+      "sha256": "9d2905db457ee91e26e4fcab6e76f570bd07dffdb0e92620c5f0a3cb7a767b87",
+      "url": "https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.104/pentect-linux-x86_64"
     }
   },
-  "tag": "v0.0.103",
-  "version": "0.0.103"
+  "tag": "v0.0.104",
+  "version": "0.0.104"
 }

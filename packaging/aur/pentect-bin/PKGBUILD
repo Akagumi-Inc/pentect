@@ -1,6 +1,6 @@
 # Maintainer: EdamAme-x <edame8080 at gmail dot com>
 pkgname=pentect-bin
-pkgver=0.0.103
+pkgver=0.0.104
 pkgrel=1
 pkgdesc='Local secret masking boundary for AI agents (prebuilt binary)'
 arch=('x86_64' 'aarch64')
@@ -11,17 +11,17 @@ provides=("pentect=$pkgver")
 conflicts=('pentect')
 options=('!strip')
 source=(
-  'pentect-LICENSE::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.103/LICENSE'
-  'pentect-THIRD_PARTY_LICENSES.txt::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.103/THIRD_PARTY_LICENSES.txt'
+  'pentect-LICENSE::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.104/LICENSE'
+  'pentect-THIRD_PARTY_LICENSES.txt::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.104/THIRD_PARTY_LICENSES.txt'
 )
 sha256sums=(
   'c87936a4168b4cb93850c94a7f98e03e372145df0ecb3c90f7f02cd1a1fed248'
-  '0a3ec8c92c96e6e8788bd7b522085a4ebef8c65cb1f6168b72ed4b82a608d908'
+  'd175662c88a0146026a5daf667bbb345fc8ec50e82b8f8c4785514f2bef811d6'
 )
-source_x86_64=("pentect-${pkgver}-x86_64::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.103/pentect-linux-x86_64")
-sha256sums_x86_64=('8ccac3e5d8776c89c8d5d3076f70036800e08f61159ac7ceff25bf1f3429b84a')
-source_aarch64=("pentect-${pkgver}-aarch64::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.103/pentect-linux-aarch64")
-sha256sums_aarch64=('2f152e37723a34f5d51be9e44e201cc28a0edb380fefb712d0a78d147d8439ac')
+source_x86_64=("pentect-${pkgver}-x86_64::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.104/pentect-linux-x86_64")
+sha256sums_x86_64=('9d2905db457ee91e26e4fcab6e76f570bd07dffdb0e92620c5f0a3cb7a767b87')
+source_aarch64=("pentect-${pkgver}-aarch64::https://github.com/Akagumi-Inc/pentect/releases/download/v0.0.104/pentect-linux-aarch64")
+sha256sums_aarch64=('980ab7c9f69494f0f3349c922ca3316da581aca3eb51ce19c9afb9beac1b2ff2')
 
 package() {
   install -Dm755 "$srcdir/pentect-${pkgver}-${CARCH}" "$pkgdir/usr/bin/pentect"
