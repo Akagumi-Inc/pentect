@@ -1,5 +1,5 @@
 {
-  "credsweeper_version": "1.20.0",
+  "credsweeper_version": "1.20.2",
   "filter_classes": [
     "LineGitBinaryCheck",
     "LineSpecificKeyCheck",
@@ -2638,6 +2638,26 @@
             "flags": 32,
             "regex": "(\\S)\\1{4,}"
           }
+        ]
+      }
+    },
+    "3d70959bb04f0b4a0bfd7ddf490e9f43e658748ebc17084c59f6d9ce56600296": {
+      "class": "ValueMorphemesCheck",
+      "state": {
+        "thresholds": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
         ]
       }
     },
@@ -14598,7 +14618,7 @@
       "entropy"
     ]
   },
-  "rule_count": 156,
+  "rule_count": 160,
   "rule_types": {
     "keyword": [
       "API",
@@ -14621,7 +14641,7 @@
     "pattern": [
       "1Password Account Token",
       "AWS AppSync GraphQL API Key",
-      "AWS Client ID",
+      "AWS Identifier",
       "AWS MWS Key",
       "AWS S3 Bucket",
       "Age Secret Key",
@@ -14700,6 +14720,7 @@
       "Jira / Confluence PAT token",
       "Kaggle API Token",
       "LLAMA API Key",
+      "LangSmith API Key",
       "Linear API Key",
       "MailChimp API Key",
       "MailGun API Key",
@@ -14750,6 +14771,8 @@
       "Telegram Bot API Token",
       "Tencent WeChat API App ID",
       "Together AI API Key",
+      "Toss Payments Client Key",
+      "Toss Payments Secret Key",
       "Twilio Credentials",
       "Typeform API Personal Token",
       "URL Credentials",
@@ -14758,7 +14781,8 @@
       "WakaTime API Key",
       "WunderGraph API Key",
       "X AI API Key",
-      "X App-Only Authentication Bearer Token"
+      "X App-Only Authentication Bearer Token",
+      "Xendit API Key"
     ],
     "pem_key": [
       "PEM Private Key",
@@ -15516,7 +15540,7 @@
         "51b048d0c4e7ce0dfc9fa24b814a09387746c96a186131908c32412adee38479",
         "51203034b5ad491182cd3dced2882f9dd35f175add9364dd1709ab786b501462"
       ],
-      "name": "AWS Client ID",
+      "name": "AWS Identifier",
       "runtime": {
         "confidence": "moderate",
         "min_line_len": 20,
@@ -15542,7 +15566,7 @@
           "asca",
           "asia"
         ],
-        "severity": "medium",
+        "severity": "low",
         "target": [
           "code",
           "doc"
@@ -15553,7 +15577,7 @@
         "confidence": "moderate",
         "filter_type": "GeneralPattern",
         "min_line_len": 20,
-        "name": "AWS Client ID",
+        "name": "AWS Identifier",
         "required_substrings": [
           "A3T",
           "ABIA",
@@ -15569,7 +15593,7 @@
           "ASCA",
           "ASIA"
         ],
-        "severity": "medium",
+        "severity": "low",
         "target": [
           "code",
           "doc"
@@ -17211,7 +17235,7 @@
         "patterns": [
           {
             "flags": 32,
-            "regex": "(?P<value>(xapp|xox[a-z])\\-[0-9A-Za-z-]{10,250})(?![0-9A-Za-z_-])"
+            "regex": "(?P<value>(xoxe\\.)?(xapp|xox[a-z])\\-[0-9A-Za-z-]{10,250})(?![0-9A-Za-z_-])"
           }
         ],
         "required_regex": null,
@@ -17242,7 +17266,7 @@
         ],
         "type": "pattern",
         "values": [
-          "(?P<value>(xapp|xox[a-z])\\-[0-9A-Za-z-]{10,250})(?![0-9A-Za-z_-])"
+          "(?P<value>(xoxe\\.)?(xapp|xox[a-z])\\-[0-9A-Za-z-]{10,250})(?![0-9A-Za-z_-])"
         ]
       },
       "type": "pattern"
@@ -17339,6 +17363,110 @@
         "type": "pattern",
         "values": [
           "(?P<value>(whsec|[prs]k_(test|live))_[0-9A-Za-z]{24,160})"
+        ]
+      },
+      "type": "pattern"
+    },
+    {
+      "filters": [
+        "51b048d0c4e7ce0dfc9fa24b814a09387746c96a186131908c32412adee38479",
+        "51203034b5ad491182cd3dced2882f9dd35f175add9364dd1709ab786b501462"
+      ],
+      "name": "Toss Payments Client Key",
+      "runtime": {
+        "confidence": "strong",
+        "min_line_len": 24,
+        "patterns": [
+          {
+            "flags": 32,
+            "regex": "(?:^|/|[^\\\\0-9A-Za-z+_-]|\\\\[0abfnrtv]|(?:%|\\\\x)[0-9A-Fa-f]{2}|\\\\[0-7]{3}|\\\\[Uu][0-9A-Fa-f]{4}|\\x1B\\[[0-9;]{0,80}m)(?P<value>(live|test)_g?ck_[0-9A-Za-z]{16,})(?![0-9A-Za-z_-])"
+          }
+        ],
+        "required_regex": null,
+        "required_substrings": [
+          "live_ck_",
+          "live_gck_",
+          "test_ck_",
+          "test_gck_"
+        ],
+        "severity": "info",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "use_ml": false
+      },
+      "source": {
+        "confidence": "strong",
+        "filter_type": "GeneralPattern",
+        "min_line_len": 24,
+        "name": "Toss Payments Client Key",
+        "required_substrings": [
+          "live_ck_",
+          "test_ck_",
+          "live_gck_",
+          "test_gck_"
+        ],
+        "severity": "info",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "type": "pattern",
+        "values": [
+          "(?:^|/|[^\\\\0-9A-Za-z+_-]|\\\\[0abfnrtv]|(?:%|\\\\x)[0-9A-Fa-f]{2}|\\\\[0-7]{3}|\\\\[Uu][0-9A-Fa-f]{4}|\\x1B\\[[0-9;]{0,80}m)(?P<value>(live|test)_g?ck_[0-9A-Za-z]{16,})(?![0-9A-Za-z_-])"
+        ]
+      },
+      "type": "pattern"
+    },
+    {
+      "filters": [
+        "51b048d0c4e7ce0dfc9fa24b814a09387746c96a186131908c32412adee38479",
+        "51203034b5ad491182cd3dced2882f9dd35f175add9364dd1709ab786b501462"
+      ],
+      "name": "Toss Payments Secret Key",
+      "runtime": {
+        "confidence": "strong",
+        "min_line_len": 24,
+        "patterns": [
+          {
+            "flags": 32,
+            "regex": "(?:^|/|[^\\\\0-9A-Za-z+_-]|\\\\[0abfnrtv]|(?:%|\\\\x)[0-9A-Fa-f]{2}|\\\\[0-7]{3}|\\\\[Uu][0-9A-Fa-f]{4}|\\x1B\\[[0-9;]{0,80}m)(?P<value>(live|test)_g?sk_[0-9A-Za-z]{16,})(?![0-9A-Za-z_-])"
+          }
+        ],
+        "required_regex": null,
+        "required_substrings": [
+          "live_gsk_",
+          "live_sk_",
+          "test_gsk_",
+          "test_sk_"
+        ],
+        "severity": "high",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "use_ml": false
+      },
+      "source": {
+        "confidence": "strong",
+        "filter_type": "GeneralPattern",
+        "min_line_len": 24,
+        "name": "Toss Payments Secret Key",
+        "required_substrings": [
+          "live_sk_",
+          "test_sk_",
+          "live_gsk_",
+          "test_gsk_"
+        ],
+        "severity": "high",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "type": "pattern",
+        "values": [
+          "(?:^|/|[^\\\\0-9A-Za-z+_-]|\\\\[0abfnrtv]|(?:%|\\\\x)[0-9A-Fa-f]{2}|\\\\[0-7]{3}|\\\\[Uu][0-9A-Fa-f]{4}|\\x1B\\[[0-9;]{0,80}m)(?P<value>(live|test)_g?sk_[0-9A-Za-z]{16,})(?![0-9A-Za-z_-])"
         ]
       },
       "type": "pattern"
@@ -17662,7 +17790,7 @@
         "patterns": [
           {
             "flags": 32,
-            "regex": "(?P<value>pypi-[0-9A-Za-z_-]{150,255})"
+            "regex": "(?P<value>pypi-[0-9A-Za-z_-]{150,512})"
           }
         ],
         "required_regex": null,
@@ -17691,7 +17819,7 @@
         ],
         "type": "pattern",
         "values": [
-          "(?P<value>pypi-[0-9A-Za-z_-]{150,255})"
+          "(?P<value>pypi-[0-9A-Za-z_-]{150,512})"
         ]
       },
       "type": "pattern"
@@ -18632,25 +18760,13 @@
         "patterns": [
           {
             "flags": 32,
-            "regex": "(?P<value>(_gitlab_session=|GR1348941|gl(agent|soat|ffct|p[at]t|oas|cbt|imt|rtr|[dfrw]t)-)[0-9A-Za-z_-]{20,64}(\\.[0-9A-Za-z_-]{2,16}){0,2})(?![0-9A-Za-z_-])"
+            "regex": "(?P<value>(_gitlab_session=|GR1348941|gl(agent|jsrt|soat|ffct|p[at]t|oas|cbt|imt|rtr?|[dfw]t)-)[0-9A-Za-z_-]{20,64}(\\.[0-9A-Za-z_-]{2,16}){0,2})(?![0-9A-Za-z_-])"
           }
         ],
         "required_regex": null,
         "required_substrings": [
           "_gitlab_session=",
-          "glagent-",
-          "glcbt-",
-          "gldt-",
-          "glffct-",
-          "glft-",
-          "glimt-",
-          "gloas-",
-          "glpat-",
-          "glptt-",
-          "glrt-",
-          "glrtr-",
-          "glsoat-",
-          "glwt-",
+          "gl",
           "gr1348941"
         ],
         "severity": "high",
@@ -18670,19 +18786,7 @@
         "required_substrings": [
           "_gitlab_session=",
           "GR1348941",
-          "glagent-",
-          "glsoat-",
-          "glffct-",
-          "glpat-",
-          "gloas-",
-          "glptt-",
-          "glcbt-",
-          "glimt-",
-          "gldt-",
-          "glft-",
-          "glrt-",
-          "glrtr-",
-          "glwt-"
+          "gl"
         ],
         "severity": "high",
         "target": [
@@ -18691,7 +18795,7 @@
         ],
         "type": "pattern",
         "values": [
-          "(?P<value>(_gitlab_session=|GR1348941|gl(agent|soat|ffct|p[at]t|oas|cbt|imt|rtr|[dfrw]t)-)[0-9A-Za-z_-]{20,64}(\\.[0-9A-Za-z_-]{2,16}){0,2})(?![0-9A-Za-z_-])"
+          "(?P<value>(_gitlab_session=|GR1348941|gl(agent|jsrt|soat|ffct|p[at]t|oas|cbt|imt|rtr?|[dfw]t)-)[0-9A-Za-z_-]{20,64}(\\.[0-9A-Za-z_-]{2,16}){0,2})(?![0-9A-Za-z_-])"
         ]
       },
       "type": "pattern"
@@ -21510,6 +21614,55 @@
     },
     {
       "filters": [
+        "51203034b5ad491182cd3dced2882f9dd35f175add9364dd1709ab786b501462",
+        "3d70959bb04f0b4a0bfd7ddf490e9f43e658748ebc17084c59f6d9ce56600296"
+      ],
+      "name": "Xendit API Key",
+      "runtime": {
+        "confidence": "strong",
+        "min_line_len": 38,
+        "patterns": [
+          {
+            "flags": 32,
+            "regex": "(?P<value>xnd_(development|production)_[0-9A-Za-z]{40,80})"
+          }
+        ],
+        "required_regex": null,
+        "required_substrings": [
+          "xnd_"
+        ],
+        "severity": "medium",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "use_ml": false
+      },
+      "source": {
+        "confidence": "strong",
+        "filter_type": [
+          "ValuePatternCheck",
+          "ValueMorphemesCheck(5)"
+        ],
+        "min_line_len": 38,
+        "name": "Xendit API Key",
+        "required_substrings": [
+          "xnd_"
+        ],
+        "severity": "medium",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "type": "pattern",
+        "values": [
+          "(?P<value>xnd_(development|production)_[0-9A-Za-z]{40,80})"
+        ]
+      },
+      "type": "pattern"
+    },
+    {
+      "filters": [
         "51203034b5ad491182cd3dced2882f9dd35f175add9364dd1709ab786b501462"
       ],
       "name": "Postman Credentials",
@@ -21696,6 +21849,54 @@
         "type": "pattern",
         "values": [
           "(?:^|/|[^\\\\0-9A-Za-z+_-]|\\\\[0abfnrtv]|(?:%|\\\\x)[0-9A-Fa-f]{2}|\\\\[0-7]{3}|\\\\[Uu][0-9A-Fa-f]{4}|\\x1B\\[[0-9;]{0,80}m)(?P<value>r8_[0-9A-Za-z]{37})(?![0-9A-Za-z_-])"
+        ]
+      },
+      "type": "pattern"
+    },
+    {
+      "filters": [
+        "d1d95e9b2554cfe993d62d95e317f310cedb3b4ce0eaf347273da06572557d4b",
+        "5cabcbb31f39853e721fd8409ef421127a4e733cb9f312e4e831356751d2407f",
+        "ec3fcbf9808c16a50b10e3f188b97e914e38daa798ef00a2d198a3f7c60896fc",
+        "51203034b5ad491182cd3dced2882f9dd35f175add9364dd1709ab786b501462"
+      ],
+      "name": "LangSmith API Key",
+      "runtime": {
+        "confidence": "strong",
+        "min_line_len": 51,
+        "patterns": [
+          {
+            "flags": 32,
+            "regex": "(?P<value>lsv2_(pt|sk|tr)_[0-9a-f]{32}_[0-9a-f]{10})"
+          }
+        ],
+        "required_regex": null,
+        "required_substrings": [
+          "lsv2_"
+        ],
+        "severity": "high",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "use_ml": false
+      },
+      "source": {
+        "confidence": "strong",
+        "filter_type": "TokenPattern",
+        "min_line_len": 51,
+        "name": "LangSmith API Key",
+        "required_substrings": [
+          "lsv2_"
+        ],
+        "severity": "high",
+        "target": [
+          "code",
+          "doc"
+        ],
+        "type": "pattern",
+        "values": [
+          "(?P<value>lsv2_(pt|sk|tr)_[0-9a-f]{32}_[0-9a-f]{10})"
         ]
       },
       "type": "pattern"
