@@ -634,6 +634,48 @@ pub fn xrp_address(s: &str) -> bool {
     base58check(s, bs58::Alphabet::RIPPLE).is_some_and(|d| d.len() == 21 && d[0] == 0)
 }
 
+/// Nano (XNO) address: `nano_` (or legacy `xrb_`) + 60 chars of Nano's base32
+/// alphabet encoding 4 zero padding bits, the 32-byte public key and a 5-byte
+/// checksum, which is the Blake2b-40 digest of the key in reversed byte order.
+pub fn nano_address(s: &str) -> bool {
+    use blake2::digest::{Update, VariableOutput};
+    const ALPHABET: &[u8; 32] = b"13456789abcdefghijkmnopqrstuwxyz";
+    let Some(body) = s.strip_prefix("nano_").or_else(|| s.strip_prefix("xrb_")) else {
+        return false;
+    };
+    if body.len() != 60 {
+        return false;
+    }
+    // 4 padding bits + 60 * 5 bits = 304 bits = 38 bytes.
+    let mut raw = [0u8; 38];
+    let (mut acc, mut bits, mut n) = (0u32, 4u32, 0usize);
+    for c in body.bytes() {
+        let Some(v) = ALPHABET.iter().position(|&x| x == c) else {
+            return false;
+        };
+        acc = (acc << 5) | v as u32;
+        bits += 5;
+        while bits >= 8 {
+            bits -= 8;
+            raw[n] = (acc >> bits) as u8;
+            n += 1;
+        }
+        acc &= (1 << bits) - 1;
+    }
+    if raw[0] != 0 {
+        return false; // padding bits must be zero
+    }
+    let mut digest = [0u8; 5];
+    let Ok(mut h) = blake2::Blake2bVar::new(5) else {
+        return false;
+    };
+    h.update(&raw[1..33]);
+    if h.finalize_variable(&mut digest).is_err() {
+        return false;
+    }
+    digest.iter().rev().eq(raw[33..].iter())
+}
+
 /// Bitcoin WIF private key: base58check, version 0x80; 33 bytes (uncompressed)
 /// or 34 with a trailing 0x01 (compressed).
 pub fn wif(s: &str) -> bool {
@@ -898,6 +940,7 @@ pub enum Validator {
     BtcAddress,
     LtcAddress,
     XrpAddress,
+    NanoAddress,
     Wif,
     UsSsn,
     BtcBech32,
@@ -950,6 +993,7 @@ impl Validator {
             "btc_address" => Validator::BtcAddress,
             "ltc_address" => Validator::LtcAddress,
             "xrp_address" => Validator::XrpAddress,
+            "nano_address" => Validator::NanoAddress,
             "wif" => Validator::Wif,
             "us_ssn" => Validator::UsSsn,
             "btc_bech32" => Validator::BtcBech32,
@@ -1000,6 +1044,7 @@ impl Validator {
             Validator::BtcAddress => btc_address(s),
             Validator::LtcAddress => ltc_address(s),
             Validator::XrpAddress => xrp_address(s),
+            Validator::NanoAddress => nano_address(s),
             Validator::Wif => wif(s),
             Validator::UsSsn => us_ssn(s),
             Validator::BtcBech32 => btc_bech32(s),
@@ -1475,6 +1520,44 @@ mod tests {
         let wif_str = make(0x80, &[0x22u8; 32], bs58::Alphabet::BITCOIN);
         assert!(wif(&wif_str));
         assert!(!wif("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")); // valid base58check, wrong version
+    }
+
+    #[test]
+    fn nano_address_validator() {
+        // Nano genesis and burn accounts (public), and the legacy prefix.
+        assert!(nano_address(
+            "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"
+        ));
+        assert!(nano_address(
+            "nano_1111111111111111111111111111111111111111111111111111hifc8npp"
+        ));
+        assert!(nano_address(
+            "xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"
+        ));
+        // Bad checksum.
+        assert!(!nano_address(
+            "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr4"
+        ));
+        // Padding bit set.
+        assert!(!nano_address(
+            "nano_4t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"
+        ));
+        // 59 chars.
+        assert!(!nano_address(
+            "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr"
+        ));
+        // Not in alphabet.
+        assert!(!nano_address(
+            "nano_lt6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"
+        ));
+        // Other prefix.
+        assert!(!nano_address(
+            "ban_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"
+        ));
+        assert!(matches!(
+            Validator::from_name("nano_address"),
+            Some(Validator::NanoAddress)
+        ));
     }
 
     #[test]
