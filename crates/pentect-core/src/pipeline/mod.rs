@@ -1956,6 +1956,10 @@ mod tests {
         ("4242424242424241", "CARD"),
         ("0x5aAeb6053F3E94C9b9A09f33669435E7Ef1Beaed", "ETH_ADDRESS"),
         (
+            "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr4",
+            "NANO_ADDRESS",
+        ),
+        (
             "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5",
             "BTC_ADDRESS_BECH32",
         ),

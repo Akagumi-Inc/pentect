@@ -387,6 +387,7 @@ impl RuleDetector {
             (r"\b[0-8][0-9]{2}[- ][0-9]{2}[- ][0-9]{4}\b", Pii, "US_SSN", Medium, V::UsSsn),
             (r"\bbc1[02-9ac-hj-np-z]{6,87}\b", Identifier, "BTC_ADDRESS_BECH32", High, V::BtcBech32),
             (r"\b0x[0-9a-fA-F]{40}\b", Identifier, "ETH_ADDRESS", High, V::EthAddress),
+            (r"\b(?:nano|xrb)_[13][13-9a-km-uw-z]{59}\b", Identifier, "NANO_ADDRESS", High, V::NanoAddress),
             (r"\b(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}(?:/(?:3[0-2]|[12][0-9]|[0-9]))?\b", Endpoint, "IP_ADDRESS_V4", High, V::Ipv4NonLoopback),
             (r"\b[0-9]{6}[-+A-Y][0-9]{3}[0-9A-Y]\b", Identifier, "FI_HETU", High, V::FiHetu),
             (r"(?i)\b[A-Z]{6}[0-9A-Z]{2}[A-Z][0-9A-Z]{2}[A-Z][0-9A-Z]{3}[A-Z]\b", Identifier, "IT_FISCAL_CODE", High, V::ItFiscalCode),
@@ -706,6 +707,30 @@ mod tests {
                 spans.iter().map(|s| &s.label).collect::<Vec<_>>()
             );
         }
+    }
+
+    #[test]
+    fn nano_addresses_are_checksum_gated() {
+        let det = RuleDetector::builtin();
+        let has_nano = |s: &str| {
+            let reg = region(s);
+            let v = NormalizedView::build(&reg, s);
+            det.detect(&v).iter().any(|sp| sp.label == "NANO_ADDRESS")
+        };
+        // Nano genesis account (public), the legacy prefix, and the burn account.
+        assert!(has_nano(
+            "send XNO to nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3 today"
+        ));
+        assert!(has_nano(
+            "xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"
+        ));
+        assert!(has_nano(
+            "nano_1111111111111111111111111111111111111111111111111111hifc8npp"
+        ));
+        // Right shape, wrong checksum.
+        assert!(!has_nano(
+            "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr4"
+        ));
     }
 
     #[test]
